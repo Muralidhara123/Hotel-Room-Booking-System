@@ -1,0 +1,82 @@
+{% extends "guest_base.html" %}
+
+{% block title %}My Profile - Hotel Booking{% endblock %}
+
+{% block content %}
+<div id="guest-profile-page">
+    <div class="page-header">
+        <h1 class="page-title">My Profile</h1>
+        <p class="page-subtitle">Manage your contact details, avatar photo, and account password</p>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items:start;">
+        <!-- Profile & Avatar -->
+        <section class="form-card" style="max-width:100%;">
+            <div class="form-header">
+                <h2>Personal Information</h2>
+                <p>Email: {{ user.email }}</p>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:14px; margin-bottom:20px;">
+                {% if avatar_url %}
+                    <img src="{{ url_for('static', filename=avatar_url) }}" alt="{{ user.name }}" style="width:68px; height:68px; border-radius:50%; object-fit:cover; border:2px solid var(--gold-500);">
+                {% else %}
+                    <div class="avatar-circle" style="width:68px; height:68px; font-size:24px;">{{ (user.name[0] or 'G')|upper }}</div>
+                {% endif %}
+                <div>
+                    <strong>{{ user.name }}</strong><br>
+                    <small style="color:var(--text-muted);">{{ user.role }}</small>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ url_for('guest.profile') }}" enctype="multipart/form-data">
+                {{ csrf_input() }}
+                <input type="hidden" name="action" value="profile">
+                <div class="form-group">
+                    <label for="profile-name">Full Name</label>
+                    <input type="text" id="profile-name" name="name" value="{{ user.name }}">
+                </div>
+                <div class="form-group">
+                    <label for="profile-phone">Phone Number</label>
+                    <input type="text" id="profile-phone" name="phone_number" value="{{ user.phone_number or '' }}">
+                </div>
+                <div class="form-group">
+                    <label for="profile-avatar">Avatar Photo (Optional, JPG/PNG/WEBP, max 2 MB)</label>
+                    <input type="file" id="profile-avatar" name="avatar" accept=".jpg,.jpeg,.png,.webp">
+                </div>
+                <button type="submit" class="btn btn-primary" data-loading-text="Saving...">Update Profile</button>
+            </form>
+        </section>
+
+        <!-- Password Change -->
+        <section class="form-card" style="max-width:100%;">
+            <div class="form-header">
+                <h2>Change Password</h2>
+                <p>Verify your current password before choosing a new one</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('guest.profile') }}">
+                {{ csrf_input() }}
+                <input type="hidden" name="action" value="password">
+                <div class="form-group">
+                    <label for="current_password">Current Password</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="current_password" name="current_password">
+                        <button type="button" class="password-toggle-btn" data-toggle-password="current_password">Show</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="new_password">New Password (min 6 chars)</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="new_password" name="new_password" data-strength-target="profile-pw-bar" data-strength-label="profile-pw-label">
+                        <button type="button" class="password-toggle-btn" data-toggle-password="new_password">Show</button>
+                    </div>
+                    <div class="strength-meter"><div id="profile-pw-bar" class="strength-meter-bar"></div></div>
+                    <span id="profile-pw-label" class="form-hint">Enter password</span>
+                </div>
+                <button type="submit" class="btn btn-primary" data-loading-text="Updating...">Update Password</button>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}

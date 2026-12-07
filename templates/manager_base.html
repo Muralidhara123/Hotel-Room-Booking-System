@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Hotel Booking{% endblock %}</title>
+    <script>
+        (function() {
+            var t = localStorage.getItem('hotel_theme');
+            if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <a href="#manager-main-content" class="skip-link">Skip to main content</a>
+
+    <header class="mobile-topbar">
+        <div class="mobile-topbar-left">
+            <button type="button" id="mobile-menu-toggle" class="hamburger-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="manager-sidebar">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/>
+                </svg>
+            </button>
+            <span class="mobile-brand">Hotel Booking</span>
+        </div>
+        <button type="button" class="theme-toggle-btn" data-theme-toggle style="width: auto; padding: 6px 10px;">Dark Mode</button>
+    </header>
+
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <div class="app-container">
+        <!-- Hotel Manager Sidebar -->
+        <aside class="sidebar" id="manager-sidebar" aria-label="Manager Navigation">
+            <div class="sidebar-top">
+                <div class="sidebar-header">
+                    <svg class="sidebar-brand-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M19 7h-8v8H3V5H1v15h2v-3h18v3h2v-9a4 4 0 0 0-4-4zm1 8h-8V9h7a2 2 0 0 1 2 2v4zM5 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
+                    </svg>
+                    <span class="sidebar-brand-title">Hotel Booking</span>
+                </div>
+
+                <form class="sidebar-search" method="GET" action="{{ url_for('manager.global_search') }}" role="search">
+                    <label for="manager-global-search" class="skip-link">Global search</label>
+                    <input type="text" id="manager-global-search" name="q" placeholder="Search rooms, guests...">
+                    <button type="submit">Go</button>
+                </form>
+
+                <nav id="manager-nav">
+                    <ul class="nav-menu">
+                        <li>
+                            <a href="{{ url_for('dashboard.manager_dashboard') }}" id="nav-manager-dashboard" class="{% if request.endpoint == 'dashboard.manager_dashboard' %}active{% endif %}">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+                                <span>Dashboard</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ url_for('manager.rooms') }}" id="nav-manager-rooms" class="{% if request.endpoint and 'manager.rooms' in request.endpoint %}active{% endif %}">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 13c1.66 0 3-1.34 3-3S8.66 7 7 7s-3 1.34-3 3 1.34 3 3 3zm12-6h-8v7H3V5H1v15h2v-3h18v3h2v-9a4 4 0 0 0-4-4z"/></svg>
+                                <span>Rooms</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ url_for('manager.booking_requests') }}" id="nav-manager-booking-requests" class="{% if request.endpoint == 'manager.booking_requests' %}active{% endif %}">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1z"/></svg>
+                                <span>Booking Requests</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ url_for('manager.booking_processing') }}" id="nav-manager-booking-processing" class="{% if request.endpoint == 'manager.booking_processing' %}active{% endif %}">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+                                <span>Booking Processing</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ url_for('manager.calendar_view') }}" id="nav-manager-calendar" class="{% if request.endpoint == 'manager.calendar_view' %}active{% endif %}">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14v11z"/></svg>
+                                <span>Calendar</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ url_for('manager.history') }}" id="nav-manager-history" class="{% if request.endpoint in ('manager.history', 'manager.printable_report') %}active{% endif %}">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18z"/></svg>
+                                <span>History</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ url_for('manager.guests') }}" id="nav-manager-guests" class="{% if request.endpoint in ('manager.guests', 'manager.guest_detail') %}active{% endif %}">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                                <span>Guests</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ url_for('manager.reviews') }}" id="nav-manager-reviews" class="{% if request.endpoint == 'manager.reviews' %}active{% endif %}">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <span>Reviews</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ url_for('manager.audit_logs') }}" id="nav-manager-audit" class="{% if request.endpoint == 'manager.audit_logs' %}active{% endif %}">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+                                <span>Audit Logs</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+
+            <div class="sidebar-bottom">
+                <button type="button" class="theme-toggle-btn" data-theme-toggle>Dark Mode</button>
+                <div class="user-profile">
+                    <div class="user-info">
+                        <span class="user-name" id="manager-user-name">{{ session.get('user_name', 'Hotel Manager') }}</span>
+                        <span class="user-role">Hotel Manager</span>
+                    </div>
+                    <a href="{{ url_for('auth.logout') }}" class="logout-link" id="manager-logout-link">Logout</a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="main-wrapper">
+            <main id="manager-main-content" class="main-content">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="toast-container">
+                            {% for category, message in messages %}
+                                <div class="message {{ category }}" role="alert">
+                                    <span>{{ message|safe }}</span>
+                                    <button type="button" class="toast-close" aria-label="Dismiss message">&times;</button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </main>
+
+            <footer class="app-footer">
+                <span>Hotel Room Booking System &bull; <a href="{{ url_for('main.photo_credits') }}">Photo credits</a></span>
+                <span>Manager Operations Console</span>
+            </footer>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Hotel Booking{% endblock %}</title>
+    <script>
+        (function() {
+            var t = localStorage.getItem('hotel_theme');
+            if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <a href="#guest-main-content" class="skip-link">Skip to main content</a>
+    <div class="guest-shell">
+        <header class="guest-navbar">
+            <div class="guest-navbar-inner">
+                <a href="{{ url_for('dashboard.guest_dashboard') }}" class="guest-brand">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" style="color: var(--gold-400);" aria-hidden="true">
+                        <path d="M19 7h-8v8H3V5H1v15h2v-3h18v3h2v-9a4 4 0 0 0-4-4zm1 8h-8V9h7a2 2 0 0 1 2 2v4zM5 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
+                    </svg>
+                    <span>Grand Horizon Hotel</span>
+                </a>
+
+                <nav id="guest-nav" aria-label="Guest Navigation">
+                    <ul id="guest-nav-links" class="guest-nav-links">
+                        <li>
+                            <a href="{{ url_for('dashboard.guest_dashboard') }}" id="nav-guest-dashboard" class="{% if request.endpoint == 'dashboard.guest_dashboard' %}active{% endif %}">Dashboard</a>
+                        </li>
+                        <li>
+                            <a href="{{ url_for('guest.rooms') }}" id="nav-guest-rooms" class="{% if request.endpoint and 'guest.rooms' in request.endpoint or request.endpoint == 'guest.room_detail' %}active{% endif %}">Browse Rooms</a>
+                        </li>
+                        <li>
+                            <a href="{{ url_for('guest.bookings') }}" id="nav-guest-bookings" class="{% if request.endpoint in ('guest.bookings', 'guest.pay_booking') %}active{% endif %}">My Bookings</a>
+                        </li>
+                        <li>
+                            <a href="{{ url_for('guest.wishlist') }}" id="nav-guest-wishlist" class="{% if request.endpoint == 'guest.wishlist' %}active{% endif %}">Favourites</a>
+                        </li>
+                        <li>
+                            <a href="{{ url_for('guest.history') }}" id="nav-guest-history" class="{% if request.endpoint == 'guest.history' %}active{% endif %}">History</a>
+                        </li>
+                    </ul>
+                </nav>
+
+                <div class="guest-nav-actions">
+                    <a href="{{ url_for('guest.notifications') }}" class="notif-bell-link" id="nav-guest-notifications" aria-label="Notifications">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
+                        </svg>
+                        {% if unread_notifications_count and unread_notifications_count > 0 %}
+                        <span class="notif-badge" id="notif-unread-badge">{{ unread_notifications_count }}</span>
+                        {% endif %}
+                    </a>
+
+                    <div class="user-dropdown">
+                        <button type="button" id="user-dropdown-btn" class="user-dropdown-btn" aria-expanded="false" aria-controls="user-dropdown-menu">
+                            {% if current_user_avatar %}
+                                <img src="{{ url_for('static', filename=current_user_avatar) }}" alt="{{ session.get('user_name', 'Guest') }}" class="avatar-circle">
+                            {% else %}
+                                <span class="avatar-circle">{{ (session.get('user_name', 'G')[0] or 'G')|upper }}</span>
+                            {% endif %}
+                            <span id="guest-user-name">{{ session.get('user_name', 'Guest') }}</span>
+                        </button>
+                        <div id="user-dropdown-menu" class="user-dropdown-menu" role="menu">
+                            <a href="{{ url_for('guest.profile') }}" role="menuitem">My Profile</a>
+                            <a href="{{ url_for('guest.notifications') }}" role="menuitem">Notifications</a>
+                            <button type="button" data-theme-toggle role="menuitem">Dark Mode</button>
+                            <a href="{{ url_for('auth.logout') }}" id="guest-logout-link" role="menuitem" style="color:#b91c1c;">Logout</a>
+                        </div>
+                    </div>
+
+                    <button type="button" id="guest-mobile-toggle" class="hamburger-btn" style="display:none;" aria-label="Toggle guest menu" aria-expanded="false" aria-controls="guest-nav-links">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/></svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <style>
+            @media (max-width: 860px) {
+                #guest-mobile-toggle { display: inline-flex !important; }
+                #guest-user-name { display: none; }
+            }
+        </style>
+
+        <main id="guest-main-content" class="main-content" style="flex: 1;">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="toast-container">
+                        {% for category, message in messages %}
+                            <div class="message {{ category }}" role="alert">
+                                <span>{{ message|safe }}</span>
+                                <button type="button" class="toast-close" aria-label="Dismiss message">&times;</button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="app-footer">
+            <span>Hotel Room Booking System &bull; <a href="{{ url_for('main.photo_credits') }}">Photo credits</a></span>
+            <span>Guest Portal</span>
+        </footer>
+    </div>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

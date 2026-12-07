@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Initialize SQLite database and run tests
+        env:
+          DB_ENGINE: sqlite
+          SQLITE_DB_PATH: database/hotel_booking.db
+          SECRET_KEY: ci-test-secret-key-not-for-production
+        run: |
+          python database/init_db.py
+          python test_app.py -v

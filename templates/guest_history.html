@@ -1,0 +1,157 @@
+{% extends "guest_base.html" %}
+
+{% block title %}History - Hotel Booking{% endblock %}
+
+{% block content %}
+<div id="guest-history-page" class="guest-history-page">
+    <div class="page-header">
+        <h1 class="page-title" id="guest-history-title">History</h1>
+        <p class="page-subtitle" id="guest-history-subtitle">View your booking history, download invoices, and review completed stays</p>
+    </div>
+
+    <!-- Filter Form -->
+    <form id="guest-history-filter-form" class="history-filters" method="GET" action="{{ url_for('guest.history') }}">
+        <div class="filter-group">
+            <label for="guest-history-date-filter">Date</label>
+            <input type="date" id="guest-history-date-filter" name="date" value="{{ selected_date or '' }}" onchange="this.form.submit()">
+        </div>
+
+        <div class="filter-group">
+            <label for="guest-history-status-filter">Status</label>
+            <select id="guest-history-status-filter" name="status" onchange="this.form.submit()">
+                {% for opt in status_options %}
+                    <option value="{{ opt }}" {% if selected_status == opt %}selected{% endif %}>
+                        {% if opt == 'all' %}All Status{% else %}{{ opt|capitalize }}{% endif %}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <button type="submit" class="btn btn-secondary">Apply Filters</button>
+        </div>
+    </form>
+
+    <div class="content-card">
+        <div class="table-responsive">
+            <table class="data-table history-table" id="guest-history-table">
+                <thead>
+                    <tr>
+                        <th>Room Number</th>
+                        <th>Room Type</th>
+                        <th>Booking Date</th>
+                        <th>Check-Out Date</th>
+                        <th>Nights</th>
+                        <th>Total Cost (incl. GST)</th>
+                        <th>Payment</th>
+                        <th>Status</th>
+                        <th>Invoice &amp; Review</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if history_rows %}
+                        {% for h in history_rows %}
+                        <tr>
+                            <td><strong>Room {{ h.room_number }}</strong></td>
+                            <td>{{ h.room_type }}</td>
+                            <td>{{ h.booking_date_display }}</td>
+                            <td>{{ h.check_out_date_display }}</td>
+                            <td>{{ h.nights }}</td>
+                            <td>₹{{ "%.2f"|format(h.total_cost) }}</td>
+                            <td>
+                                <span class="status-badge status-{{ h.payment_status.lower() }}">{{ h.payment_status }}</span>
+                            </td>
+                            <td>
+                                <span class="status-badge status-{{ h.status_class }}">
+                                    {{ h.status_label }}
+                                </span>
+                                {% if h.rejection_reason %}
+                                    <div style="font-size:11.5px; color:var(--status-rejected-fg); margin-top:4px;">{{ h.rejection_reason }}</div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="actions-group">
+                                    {% if h.can_download_invoice %}
+                                        <a href="{{ url_for('guest.download_invoice', booking_id=h.id) }}" class="btn invoice-btn" id="download-invoice-{{ h.id }}-btn">
+                                            Download Invoice (PDF)
+                                        </a>
+                                    {% endif %}
+                                    {% if h.can_review %}
+                                        <button
+                                            type="button"
+                                            class="btn btn-gold review-modal-trigger"
+                                            data-booking-id="{{ h.id }}"
+                                            data-room-number="{{ h.room_number }}"
+                                        >Leave Review</button>
+                                    {% elif h.has_reviewed %}
+                                        <span class="status-badge status-confirmed">Reviewed</span>
+                                    {% endif %}
+                                    {% if not h.can_download_invoice and not h.can_review and not h.has_reviewed %}
+                                        <span class="no-invoice">—</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr id="guest-history-empty-row">
+                            <td colspan="9" class="empty-row">No history records found</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Review Modal -->
+<div id="review-modal-overlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="review-modal-title">
+    <div class="modal-dialog">
+        <h3 id="review-modal-title" class="delete-modal-title">Leave a Room Review</h3>
+        <form id="submit-review-form" method="POST" action="">
+            {{ csrf_input() }}
+            <div class="form-group">
+                <label for="review-rating">Rating (1-5 Stars)</label>
+                <select id="review-rating" name="rating">
+                    <option value="5">5 - Exceptional</option>
+                    <option value="4">4 - Very Good</option>
+                    <option value="3">3 - Good</option>
+                    <option value="2">2 - Fair</option>
+                    <option value="1">1 - Needs Improvement</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="review-comment">Comment</label>
+                <textarea id="review-comment" name="comment" rows="3" placeholder="Share your experience..."></textarea>
+            </div>
+            <div class="modal-actions">
+                <button type="button" id="review-modal-cancel" class="btn-modal-cancel">Cancel</button>
+                <button type="submit" class="btn btn-primary">Submit Review</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const overlay = document.getElementById('review-modal-overlay');
+        const form = document.getElementById('submit-review-form');
+        const titleEl = document.getElementById('review-modal-title');
+        const cancelBtn = document.getElementById('review-modal-cancel');
+
+        document.querySelectorAll('.review-modal-trigger').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                const bid = this.dataset.bookingId;
+                const rnum = this.dataset.roomNumber;
+                form.action = '/guest/bookings/' + bid + '/review';
+                titleEl.textContent = 'Review Room ' + rnum;
+                overlay.classList.add('open');
+            });
+        });
+        if (cancelBtn) cancelBtn.addEventListener('click', function() { overlay.classList.remove('open'); });
+        if (overlay) overlay.addEventListener('click', function(e) { if (e.target === overlay) overlay.classList.remove('open'); });
+    });
+</script>
+{% endblock %}

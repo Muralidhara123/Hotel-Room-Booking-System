@@ -1,0 +1,54 @@
+{% extends "guest_base.html" %}
+
+{% block title %}Notifications - Hotel Booking{% endblock %}
+
+{% block content %}
+<div id="guest-notifications-page">
+    <div class="page-header-row">
+        <div>
+            <h1 class="page-title">Notifications</h1>
+            <p class="page-subtitle">Stay alerts for confirmations, payments, and check-outs</p>
+        </div>
+        {% if notifications %}
+        <form method="POST" action="{{ url_for('guest.read_all_notifications') }}">
+            {{ csrf_input() }}
+            <button type="submit" class="btn btn-secondary">Mark All Read</button>
+        </form>
+        {% endif %}
+    </div>
+
+    <div class="content-card">
+        {% if notifications %}
+            <div style="display: grid; gap: 12px;">
+                {% for n in notifications %}
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; padding:14px 16px; border:1px solid var(--border-color); border-radius:10px; background:{% if not n.is_read %}var(--gold-100){% else %}var(--bg-subtle){% endif %};">
+                    <div>
+                        <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+                            <strong>{{ n.title }}</strong>
+                            {% if not n.is_read %}
+                                <span class="status-badge status-pending">Unread</span>
+                            {% endif %}
+                        </div>
+                        <p style="margin:0 0 4px 0; font-size:14px;">{{ n.message }}</p>
+                        <small style="color:var(--text-muted);">{{ n.created_at }}</small>
+                    </div>
+                    <div class="actions-group">
+                        {% if n.link %}
+                            <a href="{{ n.link }}" class="btn btn-secondary">View</a>
+                        {% endif %}
+                        {% if not n.is_read %}
+                        <form method="POST" action="{{ url_for('guest.read_notification', notification_id=n.id) }}">
+                            {{ csrf_input() }}
+                            <button type="submit" class="btn btn-primary">Mark Read</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-row">You are all caught up &mdash; no notifications yet.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,201 @@
+{% extends "manager_base.html" %}
+
+{% block title %}Edit Room - Hotel Booking{% endblock %}
+
+{% block content %}
+<div id="edit-room-page">
+    <div class="page-header">
+        <h1 class="page-title">Edit Room</h1>
+        <p class="page-subtitle">Update room details, amenities, and photo gallery</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start;">
+        <div class="form-card" style="max-width: 100%;">
+            <div class="form-header">
+                <h2>Room Details</h2>
+                <p>Update room attributes or upload additional photos</p>
+            </div>
+
+            <form id="edit-room-form" method="POST" action="{{ url_for('manager.edit_room', id=room.id) }}" enctype="multipart/form-data" novalidate>
+                {{ csrf_input() }}
+                <input type="hidden" name="amenities_submitted" value="1">
+                <div class="date-row">
+                    <div class="form-group">
+                        <label for="room_number">Room Number</label>
+                        <input type="text" id="room_number" name="room_number" value="{{ room_number or '' }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="room_type">Room Type</label>
+                        <select id="room_type" name="room_type">
+                            <option value="">Select room type</option>
+                            {% for rt in room_types %}
+                                <option value="{{ rt }}" {% if (room_type or room.room_type) == rt %}selected{% endif %}>{{ rt }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="date-row">
+                    <div class="form-group">
+                        <label for="capacity">Capacity</label>
+                        <input type="text" id="capacity" name="capacity" value="{{ capacity or '' }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="price_per_night">Price per Night (₹)</label>
+                        <input type="text" id="price_per_night" name="price_per_night" value="{{ price_per_night or '' }}">
+                    </div>
+                </div>
+
+                <div class="date-row">
+                    <div class="form-group">
+                        <label for="status">Status</label>
+                        <select id="status" name="status">
+                            <option value="">Select status</option>
+                            {% for st in status_options %}
+                                <option value="{{ st }}" {% if (form_status or room.form_status) == st %}selected{% endif %}>{{ st }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bed_type">Bed Type</label>
+                        <select id="bed_type" name="bed_type">
+                            {% for bt in bed_type_options %}
+                                <option value="{{ bt }}" {% if room.bed_type == bt %}selected{% endif %}>{{ bt }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="date-row">
+                    <div class="form-group">
+                        <label for="floor">Floor</label>
+                        <input type="number" id="floor" name="floor" value="{{ room.floor }}" min="1" max="50">
+                    </div>
+                    <div class="form-group">
+                        <label for="weekend_multiplier">Weekend Multiplier</label>
+                        <input type="text" id="weekend_multiplier" name="weekend_multiplier" value="{{ '%.2f'|format(room.weekend_multiplier) }}">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="seasonal_multiplier">Seasonal Multiplier</label>
+                    <input type="text" id="seasonal_multiplier" name="seasonal_multiplier" value="{{ '%.2f'|format(room.seasonal_multiplier) }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" rows="2">{{ room.description or '' }}</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Amenities</label>
+                    <div style="display:flex; flex-wrap:wrap; gap:10px;">
+                        {% for am in amenity_options %}
+                        <label style="display:inline-flex; align-items:center; gap:6px; font-weight:500; margin:0; cursor:pointer;">
+                            <input type="checkbox" name="amenities" value="{{ am }}" {% if am in room.amenities_list %}checked{% endif %}>
+                            <span>{{ am }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="room_images">Add More Photos (up to 6 total)</label>
+                    <input type="file" id="room_images" name="room_images" multiple accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+                    <span class="form-hint">Allowed formats: JPG, JPEG, PNG, WEBP. Max 2 MB each.</span>
+                    <div id="edit-preview-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; margin-top: 10px;"></div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-submit" id="edit-room-submit-btn" data-loading-text="Saving changes...">Save Changes</button>
+                    <a href="{{ url_for('manager.rooms') }}" class="btn btn-cancel" id="edit-room-cancel-btn">Cancel</a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Gallery Management Card -->
+        <section class="content-card">
+            <div class="form-header">
+                <h2>Room Photo Gallery ({{ gallery|length }}/6)</h2>
+                <p>Choose the cover photo, reorder, or remove photos</p>
+            </div>
+
+            {% if gallery %}
+            <div style="display: grid; gap: 14px;">
+                {% for img in gallery %}
+                <div style="display: flex; gap: 12px; align-items: center; padding: 10px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-subtle);">
+                    <img src="{{ url_for('static', filename=img.thumb_url or img.url) }}" alt="{{ room.room_type }} Room {{ room.room_number }}" style="width: 92px; height: 64px; object-fit: cover; border-radius: 6px;">
+                    <div style="flex: 1; min-width: 0;">
+                        <div style="font-size: 13px; font-weight: 600;">
+                            {% if img.is_cover %}
+                                <span class="status-badge status-confirmed">Cover Photo</span>
+                            {% else %}
+                                Photo #{{ loop.index }}
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="actions-group">
+                        {% if not img.is_cover %}
+                        <form method="POST" action="{{ url_for('manager.set_room_image_cover', id=room.id, image_id=img.id) }}">
+                            {{ csrf_input() }}
+                            <button type="submit" class="btn btn-secondary">Set Cover</button>
+                        </form>
+                        {% endif %}
+                        {% if not loop.first %}
+                        <form method="POST" action="{{ url_for('manager.move_room_image', id=room.id, image_id=img.id, direction='up') }}">
+                            {{ csrf_input() }}
+                            <button type="submit" class="btn btn-secondary" aria-label="Move photo up">&uarr;</button>
+                        </form>
+                        {% endif %}
+                        {% if not loop.last %}
+                        <form method="POST" action="{{ url_for('manager.move_room_image', id=room.id, image_id=img.id, direction='down') }}">
+                            {{ csrf_input() }}
+                            <button type="submit" class="btn btn-secondary" aria-label="Move photo down">&darr;</button>
+                        </form>
+                        {% endif %}
+                        <form method="POST" action="{{ url_for('manager.delete_room_image', id=room.id, image_id=img.id) }}">
+                            {{ csrf_input() }}
+                            <button type="submit" class="btn btn-danger">Remove</button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div style="border-radius:10px; overflow:hidden; border:1px solid var(--border-color);">
+                <img src="{{ url_for('static', filename=room.image_url) }}" alt="{{ room.room_type }} Room {{ room.room_number }}" style="width:100%; max-height:220px; object-fit:cover; display:block;">
+            </div>
+            <p class="form-hint" style="margin-top: 8px;">Currently showing the default placeholder for {{ room.room_type }} rooms.</p>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const fileInput = document.getElementById('room_images');
+        const previewGrid = document.getElementById('edit-preview-grid');
+        if (fileInput && previewGrid) {
+            fileInput.addEventListener('change', function() {
+                previewGrid.innerHTML = '';
+                Array.from(this.files || []).slice(0, 6).forEach(function(file, idx) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const img = document.createElement('img');
+                        img.src = e.target.result;
+                        img.alt = 'New photo ' + (idx + 1);
+                        img.style.cssText = 'width:100%;height:76px;object-fit:cover;border-radius:6px;border:1px solid #ddd;';
+                        previewGrid.appendChild(img);
+                    };
+                    reader.readAsDataURL(file);
+                });
+            });
+        }
+    });
+</script>
+{% endblock %}

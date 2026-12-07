@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photo Credits - Hotel Room Booking System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div style="max-width: 960px; margin: 40px auto; padding: 0 20px;">
+        <div class="page-header-row">
+            <div>
+                <h1 class="page-title">Photo Credits</h1>
+                <p class="page-subtitle">All images are stored and served locally for offline operation</p>
+            </div>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-secondary">Back to Login</a>
+        </div>
+
+        <div class="content-card">
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Asset</th>
+                            <th>Title</th>
+                            <th>Source / License</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if credit_rows %}
+                            {% for row in credit_rows %}
+                            <tr>
+                                <td><code>{{ row.file }}</code></td>
+                                <td><strong>{{ row.title }}</strong></td>
+                                <td>{{ row.credit }}</td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr><td colspan="3" class="empty-row">No credits recorded yet. Run scripts/fetch_photos.py.</td></tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

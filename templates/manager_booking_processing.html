@@ -1,0 +1,58 @@
+{% extends "manager_base.html" %}
+
+{% block title %}Booking Processing - Hotel Booking{% endblock %}
+
+{% block content %}
+<div id="manager-booking-processing-page" class="workflow-page">
+    <div class="page-header">
+        <h1 class="page-title" id="manager-booking-processing-title">Booking Processing</h1>
+        <p class="page-subtitle" id="manager-booking-processing-subtitle">Process check-out for confirmed bookings</p>
+    </div>
+
+    <div class="content-card">
+        <div class="table-responsive">
+            <table class="data-table workflow-table" id="manager-booking-processing-table">
+                <thead>
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Guest</th>
+                        <th>Room</th>
+                        <th>Booking Date</th>
+                        <th>Payment</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if confirmed_bookings %}
+                        {% for b in confirmed_bookings %}
+                        <tr>
+                            <td><strong>{{ b.booking_id }}</strong></td>
+                            <td>{{ b.guest_name }}</td>
+                            <td>Room {{ b.room_number }}</td>
+                            <td>{{ b.booking_date }}</td>
+                            <td><span class="status-badge status-{{ b.payment_status.lower() }}">{{ b.payment_status }}</span></td>
+                            <td>
+                                <span class="status-badge status-{{ b.status_class }}">
+                                    {{ b.status_label }}
+                                </span>
+                            </td>
+                            <td>
+                                <form method="POST" action="{{ url_for('manager.checkout_booking', booking_id=b.id) }}" style="display:inline;">
+                                    {{ csrf_input() }}
+                                    <button type="submit" class="btn checkout-btn" id="checkout-booking-{{ b.id }}-btn" data-loading-text="Checking out...">Process Check-Out</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr id="manager-booking-processing-empty-row">
+                            <td colspan="7" class="empty-row">No confirmed bookings to process</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

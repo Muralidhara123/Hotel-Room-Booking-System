@@ -1,0 +1,124 @@
+/* history.css */
+.guest-history-page,
+.manager-history-page {
+    width: 100%;
+}
+
+.history-filters {
+    background-color: #ffffff;
+    border-radius: 12px;
+    padding: 18px 24px;
+    margin-bottom: 24px;
+    border: 1px solid #f0ebe4;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.filter-group label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #666666;
+}
+
+.history-filters input,
+.history-filters select {
+    padding: 9px 12px;
+    border: 1px solid #ded6cc;
+    border-radius: 6px;
+    font-size: 13px;
+    background-color: #faf7f2;
+}
+
+.history-filters input:focus,
+.history-filters select:focus {
+    outline: none;
+    border-color: #8B2332;
+    background-color: #ffffff;
+}
+
+.history-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.history-table th {
+    background-color: #fcfbf9;
+    text-align: left;
+    padding: 14px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #555555;
+    border-bottom: 2px solid #f0ebe4;
+}
+
+.history-table td {
+    padding: 14px 18px;
+    font-size: 14px;
+    color: #333333;
+    border-bottom: 1px solid #f5efe8;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-pending {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.status-confirmed {
+    background-color: #fce7f3;
+    color: #8B2332;
+}
+
+.status-completed {
+    background-color: #f3f4f6;
+    color: #4b5563;
+}
+
+.status-rejected {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+.empty-row {
+    text-align: center;
+    color: #888888;
+    padding: 30px !important;
+    font-size: 14px;
+}
+
+.invoice-btn {
+    display: inline-block;
+    padding: 6px 12px;
+    background-color: #8B2332;
+    color: #ffffff;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.2s;
+    white-space: nowrap;
+}
+
+.invoice-btn:hover {
+    background-color: #721c28;
+}
+
+.no-invoice {
+    color: #999999;
+    font-size: 14px;
+}

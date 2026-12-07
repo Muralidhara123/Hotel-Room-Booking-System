@@ -1,0 +1,68 @@
+{% extends "manager_base.html" %}
+
+{% block title %}Global Search - Hotel Booking{% endblock %}
+
+{% block content %}
+<div id="manager-search-page">
+    <div class="page-header">
+        <h1 class="page-title">Search Results</h1>
+        <p class="page-subtitle">Query: "{{ query or '' }}"</p>
+    </div>
+
+    <div style="display:grid; gap:20px;">
+        <section class="content-card">
+            <h2 style="margin:0 0 12px 0; font-size:18px;">Rooms ({{ results.rooms|length }})</h2>
+            {% if results.rooms %}
+                <div class="actions-group">
+                    {% for r in results.rooms %}
+                    <a href="{{ url_for('manager.edit_room', id=r.id) }}" class="btn btn-secondary">
+                        Room {{ r.room_number }} ({{ r.room_type }}) &bull; ₹{{ "%.0f"|format(r.price_per_night) }}
+                    </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p style="margin:0; color:var(--text-muted);">No matching rooms.</p>
+            {% endif %}
+        </section>
+
+        <section class="content-card">
+            <h2 style="margin:0 0 12px 0; font-size:18px;">Bookings ({{ results.bookings|length }})</h2>
+            {% if results.bookings %}
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead><tr><th>Code</th><th>Guest</th><th>Room</th><th>Date</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for b in results.bookings %}
+                        <tr>
+                            <td><strong>{{ b.booking_code }}</strong></td>
+                            <td>{{ b.guest_name }}</td>
+                            <td>Room {{ b.room_number }}</td>
+                            <td>{{ b.booking_date }}</td>
+                            <td><span class="status-badge status-{{ b.status.lower() }}">{{ b.status }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+                <p style="margin:0; color:var(--text-muted);">No matching bookings.</p>
+            {% endif %}
+        </section>
+
+        <section class="content-card">
+            <h2 style="margin:0 0 12px 0; font-size:18px;">Guests ({{ results.guests|length }})</h2>
+            {% if results.guests %}
+                <div class="actions-group">
+                    {% for g in results.guests %}
+                    <a href="{{ url_for('manager.guest_detail', guest_id=g.id) }}" class="btn btn-secondary">
+                        {{ g.name }} ({{ g.email }})
+                    </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p style="margin:0; color:var(--text-muted);">No matching guests.</p>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}

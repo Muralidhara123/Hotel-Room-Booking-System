@@ -1,0 +1,186 @@
+/* guest_rooms.css */
+.guest-rooms-page {
+    width: 100%;
+}
+
+.rooms-filters {
+    background-color: #ffffff;
+    border-radius: 12px;
+    padding: 18px 24px;
+    margin-bottom: 24px;
+    border: 1px solid #f0ebe4;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.filter-group label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #666666;
+}
+
+.rooms-filters input,
+.rooms-filters select {
+    padding: 9px 12px;
+    border: 1px solid #ded6cc;
+    border-radius: 6px;
+    font-size: 13px;
+    background-color: #faf7f2;
+}
+
+.guest-rooms-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.guest-rooms-table th {
+    background-color: #fcfbf9;
+    text-align: left;
+    padding: 14px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #555555;
+    border-bottom: 2px solid #f0ebe4;
+}
+
+.guest-rooms-table td {
+    padding: 14px 18px;
+    font-size: 14px;
+    color: #333333;
+    border-bottom: 1px solid #f5efe8;
+}
+
+.book-btn {
+    display: inline-block;
+    padding: 7px 14px;
+    border: 1px solid #8B2332;
+    background-color: transparent;
+    color: #8B2332;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s;
+    cursor: pointer;
+}
+
+.book-btn:hover {
+    background-color: #8B2332;
+    color: #ffffff;
+}
+
+.booked-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 7px 14px;
+    background-color: #f3f4f6;
+    color: #6b7280;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: not-allowed;
+}
+
+.book-btn:disabled {
+    background-color: #f3f4f6;
+    color: #9ca3af;
+    border-color: #e5e7eb;
+    cursor: not-allowed;
+}
+
+.booking-form {
+    background-color: #ffffff;
+    border-radius: 12px;
+    padding: 32px;
+    border: 1px solid #f0ebe4;
+    max-width: 580px;
+}
+
+.booking-form .form-group {
+    margin-bottom: 20px;
+}
+
+.booking-form textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #e0d8cf;
+    background-color: #faf5ee;
+    border-radius: 8px;
+    font-size: 14px;
+    box-sizing: border-box;
+    font-family: inherit;
+    resize: vertical;
+}
+
+.booking-form textarea:focus {
+    outline: none;
+    border-color: #8B2332;
+    background-color: #ffffff;
+}
+
+.guest-bookings-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.guest-bookings-table th {
+    background-color: #fcfbf9;
+    text-align: left;
+    padding: 14px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #555555;
+    border-bottom: 2px solid #f0ebe4;
+}
+
+.guest-bookings-table td {
+    padding: 14px 18px;
+    font-size: 14px;
+    color: #333333;
+    border-bottom: 1px solid #f5efe8;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-pending {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.status-confirmed {
+    background-color: #fce7f3;
+    color: #8B2332;
+}
+
+.status-completed {
+    background-color: #f3f4f6;
+    color: #4b5563;
+}
+
+.status-rejected {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+.empty-row {
+    text-align: center;
+    color: #888888;
+    padding: 30px !important;
+    font-size: 14px;
+}

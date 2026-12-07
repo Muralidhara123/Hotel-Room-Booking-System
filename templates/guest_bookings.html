@@ -1,0 +1,98 @@
+{% extends "guest_base.html" %}
+
+{% block title %}My Bookings - Hotel Booking{% endblock %}
+
+{% block content %}
+<div id="guest-bookings-page" class="guest-rooms-page">
+    <div class="page-header-row">
+        <div>
+            <h1 class="page-title" id="guest-bookings-title">My Bookings</h1>
+            <p class="page-subtitle">Track reservation steps, pay confirmed stays (demo), or cancel pending requests</p>
+        </div>
+        <a href="{{ url_for('guest.book_room') }}" class="btn btn-primary">New Booking</a>
+    </div>
+
+    <div class="content-card">
+        <div class="table-responsive">
+            <table class="data-table guest-bookings-table" id="guest-bookings-table">
+                <thead>
+                    <tr>
+                        <th>Room</th>
+                        <th>Dates</th>
+                        <th>Timeline</th>
+                        <th>Total Cost (incl. GST)</th>
+                        <th>Payment</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if bookings %}
+                        {% for b in bookings %}
+                        <tr>
+                            <td>
+                                <strong>Room {{ b.room_number }}</strong><br>
+                                <small style="color:var(--text-muted);">{{ b.room_type }}</small>
+                            </td>
+                            <td>
+                                {{ b.booking_date }} &rarr; {{ b.check_out_target_date }}<br>
+                                <small style="color:var(--text-muted);">{{ b.nights }} night(s)</small>
+                                {% if b.addons_labels %}
+                                    <br><small style="color:var(--gold-600);">{{ b.addons_labels|join(', ') }}</small>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if b.step_index > 0 %}
+                                <div class="timeline-stepper">
+                                    <span class="timeline-step {% if b.step_index >= 1 %}done{% endif %}">Requested</span>
+                                    <span class="timeline-step {% if b.step_index >= 2 %}done{% endif %}">Confirmed</span>
+                                    <span class="timeline-step {% if b.step_index >= 3 %}done{% endif %}">Paid</span>
+                                    <span class="timeline-step {% if b.step_index >= 4 %}done{% endif %}">Checked-out</span>
+                                </div>
+                                {% else %}
+                                    <span class="status-badge status-{{ b.status_class }}">{{ b.status_label }}</span>
+                                    {% if b.rejection_reason %}
+                                        <div style="font-size:12px; color:var(--status-rejected-fg); margin-top:4px;">Reason: {{ b.rejection_reason }}</div>
+                                    {% endif %}
+                                {% endif %}
+                            </td>
+                            <td><strong>₹{{ "%.2f"|format(b.total_cost) }}</strong></td>
+                            <td>
+                                <span class="status-badge status-{{ b.payment_status.lower() }}">
+                                    {{ b.payment_status }}{% if b.payment_last4 %} (****{{ b.payment_last4 }}){% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="status-badge status-{{ b.status_class }}">
+                                    {{ b.status_label }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="actions-group">
+                                    {% if b.can_pay %}
+                                        <a href="{{ url_for('guest.pay_booking', booking_id=b.id) }}" class="btn btn-gold" id="pay-booking-{{ b.id }}-btn">Pay Now</a>
+                                    {% endif %}
+                                    {% if b.can_cancel %}
+                                        <form method="POST" action="{{ url_for('guest.cancel_booking', booking_id=b.id) }}" style="display:inline;">
+                                            {{ csrf_input() }}
+                                            <button type="submit" class="btn btn-danger" id="cancel-booking-{{ b.id }}-btn" data-loading-text="Cancelling...">Cancel</button>
+                                        </form>
+                                    {% endif %}
+                                    {% if not b.can_pay and not b.can_cancel %}
+                                        <span style="color:var(--text-muted);">—</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr id="guest-bookings-empty-row">
+                            <td colspan="7" class="empty-row">No booking requests found</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

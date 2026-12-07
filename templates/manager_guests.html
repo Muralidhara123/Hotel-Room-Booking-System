@@ -1,0 +1,69 @@
+{% extends "manager_base.html" %}
+
+{% block title %}Guests - Hotel Booking{% endblock %}
+
+{% block content %}
+<div id="manager-guests-page">
+    <div class="page-header">
+        <h1 class="page-title">Guest Directory</h1>
+        <p class="page-subtitle">View registered guests, inspect booking history, or toggle account access</p>
+    </div>
+
+    <form class="history-filters" method="GET" action="{{ url_for('manager.guests') }}">
+        <div class="filter-group">
+            <label for="guest-search">Search Guests</label>
+            <input type="text" id="guest-search" name="q" value="{{ search_q or '' }}" placeholder="Name, email, or phone...">
+        </div>
+        <div class="filter-group">
+            <button type="submit" class="btn btn-secondary">Search</button>
+        </div>
+    </form>
+
+    <div class="content-card">
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Bookings</th>
+                        <th>Account Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if guests %}
+                        {% for g in guests %}
+                        <tr>
+                            <td><strong>{{ g.name }}</strong></td>
+                            <td>{{ g.email }}</td>
+                            <td>{{ g.phone_number }}</td>
+                            <td>{{ g.total_bookings }}</td>
+                            <td>
+                                <span class="status-badge {% if g.is_active %}status-active{% else %}status-inactive{% endif %}">
+                                    {% if g.is_active %}Active{% else %}Deactivated{% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="actions-group">
+                                    <a href="{{ url_for('manager.guest_detail', guest_id=g.id) }}" class="btn btn-secondary">View History</a>
+                                    <form method="POST" action="{{ url_for('manager.toggle_guest_active', guest_id=g.id) }}" style="display:inline;">
+                                        {{ csrf_input() }}
+                                        <button type="submit" class="btn {% if g.is_active %}btn-danger{% else %}btn-primary{% endif %}">
+                                            {% if g.is_active %}Deactivate{% else %}Activate{% endif %}
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr><td colspan="6" class="empty-row">No guests found</td></tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

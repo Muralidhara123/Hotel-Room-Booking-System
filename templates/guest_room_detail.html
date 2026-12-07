@@ -1,0 +1,265 @@
+{% extends "guest_base.html" %}
+
+{% block title %}Room {{ room.room_number }} - Hotel Booking{% endblock %}
+
+{% block content %}
+<div id="guest-room-detail-page">
+    <div class="page-header-row">
+        <div>
+            <div style="margin-bottom: 6px;">
+                <a href="{{ url_for('guest.rooms') }}" style="text-decoration: none; font-size: 13px; font-weight: 600;">&larr; Back to Browse Rooms</a>
+            </div>
+            <h1 class="page-title">{{ room.room_type }} &mdash; Room {{ room.room_number }}</h1>
+            <p class="page-subtitle">
+                Floor {{ room.floor }} &bull; {{ room.bed_type }} Bed &bull; Capacity: {{ room.capacity }} Guest{% if room.capacity != 1 %}s{% endif %}
+                {% if room.review_count > 0 %}
+                    &bull; <span class="rating-stars">&#9733; {{ room.avg_rating }} ({{ room.review_count }} reviews)</span>
+                {% endif %}
+            </p>
+        </div>
+        <div class="actions-group">
+            <button
+                type="button"
+                class="btn btn-secondary wishlist-btn {% if is_wishlisted %}saved{% endif %}"
+                style="width: auto; border-radius: var(--radius-sm); padding: 9px 14px; background: var(--bg-subtle); color: var(--text-primary); border: 1px solid var(--border-strong); font-size: 14px;"
+                data-toggle-url="{{ url_for('guest.toggle_room_wishlist', room_id=room.id) }}"
+                data-csrf="{{ csrf_token() }}"
+                aria-pressed="{{ 'true' if is_wishlisted else 'false' }}"
+            >{% if is_wishlisted %}&#9829;{% else %}&#9825;{% endif %}</button>
+
+            {% if can_book %}
+                <a href="{{ url_for('guest.book_room', room_id=room.id) }}" class="btn btn-primary" id="detail-book-room-btn">Book Room</a>
+            {% elif is_booked %}
+                <button type="button" class="booked-btn" disabled>✓ Booked</button>
+            {% else %}
+                <button type="button" class="book-btn" disabled>Unavailable</button>
+            {% endif %}
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; align-items: start;">
+        <div>
+            <!-- Gallery + Description -->
+            <section class="content-card" style="margin-bottom: 22px;">
+                <div class="gallery-main" style="position: relative; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; background: #29080E; margin-bottom: 12px;">
+                    <img
+                        id="gallery-main-img"
+                        src="{{ url_for('static', filename=gallery[0].url) }}"
+                        alt="{{ room.room_type }} Room {{ room.room_number }}"
+                        style="width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; display: block;"
+                        tabindex="0"
+                        role="button"
+                        aria-label="Open full-screen gallery lightbox"
+                    >
+                </div>
+
+                {% if gallery|length > 1 %}
+                <div class="gallery-thumbs" style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px;">
+                    {% for img in gallery %}
+                    <button
+                        type="button"
+                        class="gallery-thumb-btn"
+                        data-full-src="{{ url_for('static', filename=img.url) }}"
+                        data-index="{{ loop.index0 }}"
+                        aria-label="View photo {{ loop.index }}"
+                        style="padding: 0; border: 2px solid {% if loop.first %}#8B2332{% else %}transparent{% endif %}; border-radius: 8px; overflow: hidden; width: 84px; height: 58px; cursor: pointer; background: none;"
+                    >
+                        <img src="{{ url_for('static', filename=img.thumb_url or img.url) }}" alt="{{ room.room_type }} Room {{ room.room_number }} photo {{ loop.index }}" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                    </button>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <h2 style="margin: 0 0 8px 0; font-size: 18px;">Room Overview</h2>
+                <p style="margin: 0 0 14px 0; color: var(--text-secondary);">
+                    {{ room.description or ("Experience refined comfort in our " ~ room.room_type ~ " Room " ~ room.room_number ~ ", thoughtfully appointed for up to " ~ room.capacity ~ " guests.") }}
+                </p>
+
+                <h3 style="margin: 0 0 8px 0; font-size: 15px;">Amenities</h3>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                    {% for am in (room.amenities_list or ['WiFi', 'AC', 'TV']) %}
+                        <span class="status-badge status-confirmed">{{ am }}</span>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <!-- Guest Reviews -->
+            <section class="content-card">
+                <div class="form-header">
+                    <h2>Guest Reviews ({{ reviews|length }})</h2>
+                    <p>Verified feedback from completed stays</p>
+                </div>
+                {% if reviews %}
+                    <div style="display: grid; gap: 12px;">
+                        {% for rv in reviews %}
+                        <article style="padding: 14px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-subtle);">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                                <strong>{{ rv.guest_name }}</strong>
+                                <span class="rating-stars">{% for _ in range(rv.rating) %}&#9733;{% endfor %} ({{ rv.rating }}/5)</span>
+                            </div>
+                            <p style="margin: 0 0 6px 0; font-size: 14px;">{{ rv.comment or "Great stay!" }}</p>
+                            <small style="color: var(--text-muted);">{{ rv.created_at }}</small>
+                        </article>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p style="color: var(--text-muted); margin: 0;">No reviews yet for this room.</p>
+                {% endif %}
+            </section>
+        </div>
+
+        <!-- Live Price Calculator & Booking CTA -->
+        <aside class="content-card">
+            <div class="form-header">
+                <h2>₹{{ "%.2f"|format(room.price_per_night) }} <span style="font-size: 14px; font-weight: 500; color: var(--text-muted);">/ night</span></h2>
+                <p>Estimate your stay cost (includes 18% GST)</p>
+                {% if room.weekend_multiplier != 1.0 or room.seasonal_multiplier != 1.0 %}
+                <span class="form-hint">Weekend factor: {{ room.weekend_multiplier }}x &bull; Seasonal factor: {{ room.seasonal_multiplier }}x</span>
+                {% endif %}
+            </div>
+
+            <div class="date-row">
+                <div class="form-group">
+                    <label for="calc-checkin">Check-In</label>
+                    <input type="date" id="calc-checkin" value="{{ today_str }}">
+                </div>
+                <div class="form-group">
+                    <label for="calc-checkout">Check-Out</label>
+                    <input type="date" id="calc-checkout" value="{{ tomorrow_str }}">
+                </div>
+            </div>
+
+            <div class="cost-preview-card" data-rate="{{ room.price_per_night }}" data-wk="{{ room.weekend_multiplier }}" data-sea="{{ room.seasonal_multiplier }}" id="detail-cost-card">
+                <h3>Stay Breakdown</h3>
+                <div class="cost-row"><span>Nights</span><span id="calc-nights">1</span></div>
+                <div class="cost-row"><span>Subtotal</span><span id="calc-subtotal">₹{{ "%.2f"|format(room.price_per_night) }}</span></div>
+                <div class="cost-row"><span>GST (18%)</span><span id="calc-gst">₹{{ "%.2f"|format(room.price_per_night * 0.18) }}</span></div>
+                <div class="cost-total-row"><span>Total</span><span id="calc-total">₹{{ "%.2f"|format(room.price_per_night * 1.18) }}</span></div>
+            </div>
+
+            {% if can_book %}
+                <a href="{{ url_for('guest.book_room', room_id=room.id) }}" class="btn btn-primary" style="width: 100%;" id="detail-sidebar-book-btn">Proceed to Book Room</a>
+            {% elif is_booked %}
+                <button type="button" class="booked-btn" style="width: 100%; justify-content: center;" disabled>✓ Booked</button>
+            {% else %}
+                <button type="button" class="book-btn" style="width: 100%;" disabled>Currently Unavailable</button>
+            {% endif %}
+        </aside>
+    </div>
+</div>
+
+<!-- Keyboard-accessible Lightbox -->
+<div id="gallery-lightbox" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Room photo lightbox">
+    <div class="modal-dialog modal-lg" style="background: #14080B; color: #FAF7F2; text-align: center;">
+        <img id="lightbox-img" src="" alt="" style="width: 100%; max-height: 75vh; object-fit: contain; display: block;">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 18px;">
+            <button type="button" id="lightbox-prev" class="btn btn-secondary">&larr; Prev</button>
+            <span id="lightbox-counter" style="font-size: 13px;"></span>
+            <div style="display: flex; gap: 8px;">
+                <button type="button" id="lightbox-next" class="btn btn-secondary">Next &rarr;</button>
+                <button type="button" id="lightbox-close" class="btn btn-primary">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const images = [{% for img in gallery %}"{{ url_for('static', filename=img.url) }}"{% if not loop.last %}, {% endif %}{% endfor %}];
+        let currentIndex = 0;
+
+        const mainImg = document.getElementById('gallery-main-img');
+        const thumbBtns = document.querySelectorAll('.gallery-thumb-btn');
+        const lightbox = document.getElementById('gallery-lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const lightboxCounter = document.getElementById('lightbox-counter');
+        const prevBtn = document.getElementById('lightbox-prev');
+        const nextBtn = document.getElementById('lightbox-next');
+        const closeBtn = document.getElementById('lightbox-close');
+
+        function selectImage(idx) {
+            currentIndex = (idx + images.length) % images.length;
+            if (mainImg) mainImg.src = images[currentIndex];
+            thumbBtns.forEach(function(b, i) {
+                b.style.borderColor = i === currentIndex ? '#8B2332' : 'transparent';
+            });
+            if (lightboxImg) lightboxImg.src = images[currentIndex];
+            if (lightboxCounter) lightboxCounter.textContent = (currentIndex + 1) + ' / ' + images.length;
+        }
+
+        thumbBtns.forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                selectImage(parseInt(this.dataset.index || '0', 10));
+            });
+        });
+
+        function openLightbox() {
+            if (!lightbox) return;
+            selectImage(currentIndex);
+            lightbox.classList.add('open');
+            closeBtn.focus();
+        }
+        function closeLightbox() {
+            if (lightbox) lightbox.classList.remove('open');
+        }
+
+        if (mainImg) {
+            mainImg.addEventListener('click', openLightbox);
+            mainImg.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openLightbox();
+                }
+            });
+        }
+        if (prevBtn) prevBtn.addEventListener('click', function() { selectImage(currentIndex - 1); });
+        if (nextBtn) nextBtn.addEventListener('click', function() { selectImage(currentIndex + 1); });
+        if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
+        if (lightbox) {
+            lightbox.addEventListener('click', function(e) { if (e.target === lightbox) closeLightbox(); });
+            document.addEventListener('keydown', function(e) {
+                if (!lightbox.classList.contains('open')) return;
+                if (e.key === 'ArrowLeft') selectImage(currentIndex - 1);
+                if (e.key === 'ArrowRight') selectImage(currentIndex + 1);
+                if (e.key === 'Escape') closeLightbox();
+            });
+        }
+
+        const ciInput = document.getElementById('calc-checkin');
+        const coInput = document.getElementById('calc-checkout');
+        const card = document.getElementById('detail-cost-card');
+        const rate = card ? parseFloat(card.dataset.rate || '0') : 0;
+        const wkMult = card ? parseFloat(card.dataset.wk || '1') : 1;
+        const seaMult = card ? parseFloat(card.dataset.sea || '1') : 1;
+
+        function recalc() {
+            let nights = 1;
+            let mult = seaMult;
+            if (ciInput.value) {
+                const ci = new Date(ciInput.value + 'T00:00:00');
+                const dow = ci.getDay();
+                if (dow === 5 || dow === 6) mult = seaMult * wkMult;
+                if (coInput.value) {
+                    const co = new Date(coInput.value + 'T00:00:00');
+                    const diff = Math.round((co - ci) / 86400000);
+                    nights = diff >= 1 ? diff : 1;
+                }
+            }
+            const sub = nights * rate * mult;
+            const gst = sub * 0.18;
+            const tot = sub + gst;
+            document.getElementById('calc-nights').textContent = nights;
+            document.getElementById('calc-subtotal').textContent = '₹' + sub.toFixed(2);
+            document.getElementById('calc-gst').textContent = '₹' + gst.toFixed(2);
+            document.getElementById('calc-total').textContent = '₹' + tot.toFixed(2);
+        }
+        if (ciInput && coInput) {
+            ciInput.addEventListener('change', recalc);
+            coInput.addEventListener('change', recalc);
+            recalc();
+        }
+    });
+</script>
+{% endblock %}

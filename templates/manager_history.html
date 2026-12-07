@@ -1,0 +1,96 @@
+{% extends "manager_base.html" %}
+
+{% block title %}History - Hotel Booking{% endblock %}
+
+{% block content %}
+<div id="manager-history-page" class="manager-history-page">
+    <div class="page-header-row">
+        <div>
+            <h1 class="page-title" id="manager-history-title">History</h1>
+            <p class="page-subtitle" id="manager-history-subtitle">View booking history, export CSV, or print revenue reports</p>
+        </div>
+        <div class="actions-group">
+            <a href="{{ url_for('manager.export_history_csv', date=selected_date, status=selected_status) }}" class="btn btn-secondary" id="export-csv-btn">Export CSV</a>
+            <a href="{{ url_for('manager.printable_report', date=selected_date, status=selected_status) }}" class="btn btn-primary" id="printable-report-btn">Printable Report</a>
+        </div>
+    </div>
+
+    <!-- Filter Form -->
+    <form id="manager-history-filter-form" class="history-filters" method="GET" action="{{ url_for('manager.history') }}">
+        <div class="filter-group">
+            <label for="manager-history-date-filter">Date</label>
+            <input type="date" id="manager-history-date-filter" name="date" value="{{ selected_date or '' }}" onchange="this.form.submit()">
+        </div>
+
+        <div class="filter-group">
+            <label for="manager-history-status-filter">Status</label>
+            <select id="manager-history-status-filter" name="status" onchange="this.form.submit()">
+                {% for opt in status_options %}
+                    <option value="{{ opt }}" {% if selected_status == opt %}selected{% endif %}>
+                        {% if opt == 'all' %}All Status{% else %}{{ opt|capitalize }}{% endif %}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <button type="submit" class="btn btn-secondary">Apply Filters</button>
+        </div>
+    </form>
+
+    <div class="content-card">
+        <div class="table-responsive">
+            <table class="data-table history-table" id="manager-history-table">
+                <thead>
+                    <tr>
+                        <th>Room Number</th>
+                        <th>Guest</th>
+                        <th>Booking Date</th>
+                        <th>Check-Out Date</th>
+                        <th>Nights</th>
+                        <th>Total Cost (incl. GST)</th>
+                        <th>Payment</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if history_rows %}
+                        {% for h in history_rows %}
+                        <tr>
+                            <td><strong>Room {{ h.room_number }}</strong></td>
+                            <td>{{ h.guest_name }}</td>
+                            <td>{{ h.booking_date_display }}</td>
+                            <td>{{ h.check_out_date_display }}</td>
+                            <td>{{ h.nights }}</td>
+                            <td>₹{{ "%.2f"|format(h.total_cost) }}</td>
+                            <td><span class="status-badge status-{{ h.payment_status.lower() }}">{{ h.payment_status }}</span></td>
+                            <td>
+                                <span class="status-badge status-{{ h.status_class }}">
+                                    {{ h.status_label }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr id="manager-history-empty-row">
+                            <td colspan="8" class="empty-row">No history records found</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if pagination and pagination.total_pages > 1 %}
+        <nav class="pagination-bar" aria-label="Manager History Pagination">
+            {% if pagination.has_prev %}
+                <a class="btn btn-secondary" href="{{ url_for('manager.history', page=pagination.prev_page, date=selected_date, status=selected_status) }}">&larr; Prev</a>
+            {% endif %}
+            <span style="font-size:13.5px;">Page {{ pagination.page }} of {{ pagination.total_pages }}</span>
+            {% if pagination.has_next %}
+                <a class="btn btn-secondary" href="{{ url_for('manager.history', page=pagination.next_page, date=selected_date, status=selected_status) }}">Next &rarr;</a>
+            {% endif %}
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

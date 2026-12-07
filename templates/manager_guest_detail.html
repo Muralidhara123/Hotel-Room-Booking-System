@@ -1,0 +1,52 @@
+{% extends "manager_base.html" %}
+
+{% block title %}Guest History - {{ guest.name }}{% endblock %}
+
+{% block content %}
+<div id="manager-guest-detail-page">
+    <div class="page-header-row">
+        <div>
+            <a href="{{ url_for('manager.guests') }}" style="text-decoration:none; font-size:13px; font-weight:600;">&larr; Back to Guests</a>
+            <h1 class="page-title" style="margin-top:6px;">{{ guest.name }}</h1>
+            <p class="page-subtitle">{{ guest.email }} &bull; {{ guest.phone_number or 'No phone' }}</p>
+        </div>
+        <form method="POST" action="{{ url_for('manager.toggle_guest_active', guest_id=guest.id) }}">
+            {{ csrf_input() }}
+            <button type="submit" class="btn {% if guest.is_active %}btn-danger{% else %}btn-primary{% endif %}">
+                {% if guest.is_active %}Deactivate Account{% else %}Activate Account{% endif %}
+            </button>
+        </form>
+    </div>
+
+    <div class="content-card">
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Booking</th>
+                        <th>Room</th>
+                        <th>Dates</th>
+                        <th>Total Cost</th>
+                        <th>Payment</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in bookings %}
+                    <tr>
+                        <td><strong>{{ b.booking_code }}</strong></td>
+                        <td>Room {{ b.room_number }} ({{ b.room_type }})</td>
+                        <td>{{ b.booking_date }} &rarr; {{ b.check_out_target_date }}</td>
+                        <td>₹{{ "%.2f"|format(b.total_cost) }}</td>
+                        <td><span class="status-badge status-{{ b.payment_status.lower() }}">{{ b.payment_status }}</span></td>
+                        <td><span class="status-badge status-{{ b.status_class }}">{{ b.status_label }}</span></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" class="empty-row">This guest has no bookings yet</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

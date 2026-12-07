@@ -1,0 +1,89 @@
+{% extends "manager_base.html" %}
+
+{% block title %}Booking Requests - Hotel Booking{% endblock %}
+
+{% block content %}
+<div id="manager-booking-requests-page" class="workflow-page">
+    <div class="page-header">
+        <h1 class="page-title" id="manager-booking-requests-title">Booking Requests</h1>
+        <p class="page-subtitle" id="manager-booking-requests-subtitle">Confirm or reject booking requests</p>
+    </div>
+
+    {% if requests %}
+    <form id="bulk-bookings-form" method="POST" action="{{ url_for('manager.bulk_booking_requests') }}" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:16px;">
+        {{ csrf_input() }}
+        <select name="bulk_action" aria-label="Bulk booking action" style="padding:8px 12px; border:1px solid var(--border-strong); border-radius:6px; background:var(--bg-surface); color:var(--text-primary);">
+            <option value="">Bulk action for selected pending...</option>
+            <option value="confirm">Confirm Selected</option>
+            <option value="reject">Reject Selected</option>
+        </select>
+        <input type="text" name="bulk_reason" placeholder="Optional rejection reason..." style="padding:8px 12px; border:1px solid var(--border-strong); border-radius:6px; background:var(--bg-surface); color:var(--text-primary);">
+        <button type="submit" class="btn btn-secondary">Apply Bulk Action</button>
+    </form>
+    {% endif %}
+
+    <div class="content-card">
+        <div class="table-responsive">
+            <table class="data-table workflow-table" id="manager-booking-requests-table">
+                <thead>
+                    <tr>
+                        <th>Select</th>
+                        <th>Booking ID</th>
+                        <th>Guest</th>
+                        <th>Room</th>
+                        <th>Booking Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if requests %}
+                        {% for b in requests %}
+                        <tr>
+                            <td>
+                                {% if b.status in ['Pending', 'Under Review'] %}
+                                    <input type="checkbox" name="booking_ids" value="{{ b.id }}" form="bulk-bookings-form" aria-label="Select {{ b.booking_id }}">
+                                {% endif %}
+                            </td>
+                            <td><strong>{{ b.booking_id }}</strong></td>
+                            <td>{{ b.guest_name }}</td>
+                            <td>Room {{ b.room_number }}</td>
+                            <td>{{ b.booking_date }}</td>
+                            <td>
+                                <span class="status-badge status-{{ b.status_class }}">
+                                    {{ b.status_label }}
+                                </span>
+                                {% if b.rejection_reason %}
+                                    <div style="font-size:11.5px; color:var(--status-rejected-fg); margin-top:4px;">{{ b.rejection_reason }}</div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if b.status in ['Pending', 'Under Review'] %}
+                                <div class="actions-group">
+                                    <form method="POST" action="{{ url_for('manager.confirm_booking', booking_id=b.id) }}" style="display:inline;">
+                                        {{ csrf_input() }}
+                                        <button type="submit" class="btn confirm-btn" id="confirm-booking-{{ b.id }}-btn" data-loading-text="Confirming...">Confirm</button>
+                                    </form>
+                                    <form method="POST" action="{{ url_for('manager.reject_booking', booking_id=b.id) }}" style="display:inline-flex; gap:6px; align-items:center;">
+                                        {{ csrf_input() }}
+                                        <input type="text" name="rejection_reason" placeholder="Reason (opt)" aria-label="Rejection reason" style="width:120px; padding:6px 8px; border:1px solid var(--border-strong); border-radius:6px; font-size:12px;">
+                                        <button type="submit" class="btn reject-btn" id="reject-booking-{{ b.id }}-btn" data-loading-text="Rejecting...">Reject</button>
+                                    </form>
+                                </div>
+                                {% else %}
+                                <span class="no-actions">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr id="manager-booking-requests-empty-row">
+                            <td colspan="7" class="empty-row">No booking requests found</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

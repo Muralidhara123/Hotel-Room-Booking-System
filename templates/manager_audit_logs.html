@@ -1,0 +1,81 @@
+{% extends "manager_base.html" %}
+
+{% block title %}Audit Logs - Hotel Booking{% endblock %}
+
+{% block content %}
+<div id="manager-audit-logs-page">
+    <div class="page-header">
+        <h1 class="page-title">Security &amp; Audit Logs</h1>
+        <p class="page-subtitle">Monitor authentication activity, room updates, and booking transitions</p>
+    </div>
+
+    <form class="history-filters" method="GET" action="{{ url_for('manager.audit_logs') }}">
+        <div class="filter-group">
+            <label for="audit-action-filter">Action</label>
+            <select id="audit-action-filter" name="action" onchange="this.form.submit()">
+                <option value="all" {% if selected_action == 'all' %}selected{% endif %}>All Actions</option>
+                {% for act in action_options %}
+                    <option value="{{ act }}" {% if selected_action == act %}selected{% endif %}>{{ act }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="audit-entity-filter">Entity</label>
+            <select id="audit-entity-filter" name="entity" onchange="this.form.submit()">
+                <option value="all" {% if selected_entity == 'all' %}selected{% endif %}>All Entities</option>
+                {% for ent in entity_options %}
+                    <option value="{{ ent }}" {% if selected_entity == ent %}selected{% endif %}>{{ ent }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="audit-search">Search</label>
+            <input type="text" id="audit-search" name="q" value="{{ search_q or '' }}" placeholder="Email, IP, details...">
+        </div>
+
+        <div class="filter-group">
+            <button type="submit" class="btn btn-secondary">Apply Filters</button>
+        </div>
+    </form>
+
+    <div class="content-card">
+        <div class="table-responsive">
+            <table class="data-table" id="audit-logs-table">
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>User</th>
+                        <th>Action</th>
+                        <th>Entity</th>
+                        <th>Details</th>
+                        <th>IP Address</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if logs %}
+                        {% for item in logs %}
+                        <tr>
+                            <td style="white-space: nowrap;">{{ item.created_at }}</td>
+                            <td>
+                                <strong>{{ item.user_name }}</strong><br>
+                                <small style="color: var(--text-muted);">{{ item.user_email }}</small>
+                            </td>
+                            <td><span class="status-badge status-completed">{{ item.action }}</span></td>
+                            <td>{{ item.entity }}{% if item.entity_id %} #{{ item.entity_id }}{% endif %}</td>
+                            <td>{{ item.details }}</td>
+                            <td><code>{{ item.ip }}</code></td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="empty-row">No audit events recorded yet</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

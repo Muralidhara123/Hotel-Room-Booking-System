@@ -1,0 +1,64 @@
+{% extends "manager_base.html" %}
+
+{% block title %}Printable Report - Hotel Booking{% endblock %}
+
+{% block content %}
+<div id="manager-report-page">
+    <div class="page-header-row no-print">
+        <div>
+            <h1 class="page-title">Booking &amp; Revenue Report</h1>
+            <p class="page-subtitle">Filter: {{ selected_date }} &bull; Status: {{ selected_status|capitalize }}</p>
+        </div>
+        <div class="actions-group">
+            <button type="button" class="btn btn-primary" onclick="window.print()">Print Report</button>
+            <a href="{{ url_for('manager.history') }}" class="btn btn-secondary">Back to History</a>
+        </div>
+    </div>
+
+    <div class="content-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid var(--maroon-700); padding-bottom:12px; margin-bottom:16px;">
+            <div>
+                <h2 style="margin:0; font-family:var(--font-serif);">Grand Horizon Hotel</h2>
+                <small style="color:var(--text-muted);">Booking &amp; Revenue Summary ({{ selected_date }} / {{ selected_status }})</small>
+            </div>
+            <div style="text-align:right;">
+                <small style="color:var(--text-muted);">Confirmed/Completed Revenue</small><br>
+                <strong style="font-size:20px; color:var(--maroon-700);">₹{{ "%.2f"|format(total_revenue) }}</strong>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Guest</th>
+                        <th>Room</th>
+                        <th>Check-In</th>
+                        <th>Check-Out</th>
+                        <th>Nights</th>
+                        <th>Total (incl. GST)</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for h in history_rows %}
+                    <tr>
+                        <td>{{ h.booking_code }}</td>
+                        <td>{{ h.guest_name }}</td>
+                        <td>{{ h.room_number }} ({{ h.room_type }})</td>
+                        <td>{{ h.booking_date_display }}</td>
+                        <td>{{ h.check_out_date_display }}</td>
+                        <td>{{ h.nights }}</td>
+                        <td>₹{{ "%.2f"|format(h.total_cost) }}</td>
+                        <td>{{ h.status_label }} ({{ h.payment_status }})</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="8" class="empty-row">No records for selected filters</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Grand Horizon Hotel - Hotel Booking</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="guest-navbar">
+        <div class="guest-navbar-inner">
+            <a href="{{ url_for('main.about') }}" class="guest-brand">Grand Horizon Hotel</a>
+            <div class="actions-group">
+                <a href="{{ url_for('main.rooms_preview') }}" class="btn btn-secondary">Preview Rooms</a>
+                <a href="{{ url_for('auth.login') }}" class="btn btn-gold">Sign In / Book</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <section class="content-card" style="padding: 0; overflow: hidden; margin-bottom: 28px;">
+            <div style="position: relative; min-height: 280px; display: flex; align-items: flex-end; padding: 36px; background: var(--maroon-950); color: #fff;">
+                <img src="{{ url_for('static', filename='img/hero/exterior-hero.jpg') }}" alt="Grand Horizon Hotel Exterior" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0.65;">
+                <div style="position:relative; z-index:2; max-width: 620px;">
+                    <span class="auth-hero-badge">Heritage Hospitality</span>
+                    <h1 style="font-family: var(--font-serif); margin: 0 0 10px 0; font-size: 34px;">Timeless Comfort, Modern Precision</h1>
+                    <p style="margin: 0 0 16px 0;">From sunlit Deluxe suites to executive Presidential retreats, enjoy seamless reservations and transparent GST billing.</p>
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-gold">Login to Reserve</a>
+                </div>
+            </div>
+        </section>
+
+        <section style="margin-bottom: 28px;">
+            <h2 class="page-title" style="font-size: 22px; margin-bottom: 14px;">Signature Amenities</h2>
+            <div class="rooms-grid">
+                <article class="room-card">
+                    <div class="room-card-media"><img src="{{ url_for('static', filename='img/amenities/pool.jpg') }}" alt="Heated Rooftop Pool" loading="lazy"></div>
+                    <div class="room-card-body"><h3 class="room-card-title">Rooftop Infinity Pool</h3><p class="page-subtitle">Heated year-round with private poolside cabanas.</p></div>
+                </article>
+                <article class="room-card">
+                    <div class="room-card-media"><img src="{{ url_for('static', filename='img/amenities/dining.jpg') }}" alt="Fine Dining Restaurant" loading="lazy"></div>
+                    <div class="room-card-body"><h3 class="room-card-title">Artisanal Dining</h3><p class="page-subtitle">Curated breakfast buffets and seasonal chef menus.</p></div>
+                </article>
+                <article class="room-card">
+                    <div class="room-card-media"><img src="{{ url_for('static', filename='img/amenities/spa.jpg') }}" alt="Wellness Spa Lounge" loading="lazy"></div>
+                    <div class="room-card-body"><h3 class="room-card-title">Wellness &amp; Thermal Spa</h3><p class="page-subtitle">Rejuvenating therapies after travel or conferences.</p></div>
+                </article>
+            </div>
+        </section>
+
+        {% if testimonials %}
+        <section>
+            <h2 class="page-title" style="font-size: 22px; margin-bottom: 14px;">Guest Testimonials</h2>
+            <div class="rooms-grid">
+                {% for rv in testimonials %}
+                <article class="content-card">
+                    <div class="rating-stars">{% for _ in range(rv.rating) %}&#9733;{% endfor %} ({{ rv.rating }}/5)</div>
+                    <p style="margin: 10px 0;">"{{ rv.comment }}"</p>
+                    <small style="color: var(--text-muted);">&mdash; {{ rv.guest_name }}, {{ rv.room_type }} Room {{ rv.room_number }}</small>
+                </article>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+    </main>
+
+    <footer class="app-footer">
+        <span>Hotel Room Booking System &bull; <a href="{{ url_for('main.photo_credits') }}">Photo credits</a></span>
+        <a href="{{ url_for('auth.login') }}">Login</a>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,103 @@
+{% extends "manager_base.html" %}
+
+{% block title %}Availability Calendar - Hotel Booking{% endblock %}
+
+{% block content %}
+<div id="manager-calendar-page">
+    <div class="page-header-row">
+        <div>
+            <h1 class="page-title">Room Availability Calendar</h1>
+            <p class="page-subtitle">{{ cal.month_label }} &mdash; click any booked cell for reservation details</p>
+        </div>
+        <div class="actions-group">
+            <a href="{{ url_for('manager.calendar_view', month=cal.prev_month) }}" class="btn btn-secondary">&larr; Prev Month</a>
+            <a href="{{ url_for('manager.calendar_view', month=cal.next_month) }}" class="btn btn-secondary">Next Month &rarr;</a>
+        </div>
+    </div>
+
+    <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:14px; font-size:12.5px;">
+        <span class="status-badge status-confirmed">Confirmed</span>
+        <span class="status-badge status-pending">Pending</span>
+        <span class="status-badge status-completed">Completed</span>
+    </div>
+
+    <div class="content-card">
+        <div class="table-responsive">
+            <table class="calendar-grid-table">
+                <thead>
+                    <tr>
+                        <th style="text-align:left; min-width:110px;">Room</th>
+                        {% for d in cal.days %}
+                        <th>{{ d }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in cal.grid_rows %}
+                    <tr>
+                        <td style="text-align:left; font-weight:600; white-space:nowrap;">
+                            Room {{ row.room_number }} <small style="color:var(--text-muted);">({{ row.room_type[:3] }})</small>
+                        </td>
+                        {% for cell in row.cells %}
+                        <td>
+                            {% if cell.booking %}
+                                <button
+                                    type="button"
+                                    class="cal-cell-btn cal-{{ cell.booking.status }} cal-detail-trigger"
+                                    title="{{ cell.booking.booking_code }}: {{ cell.booking.guest_name }} ({{ cell.booking.status }})"
+                                    data-code="{{ cell.booking.booking_code }}"
+                                    data-guest="{{ cell.booking.guest_name }}"
+                                    data-room="Room {{ row.room_number }}"
+                                    data-dates="{{ cell.booking.check_in }} to {{ cell.booking.check_out }}"
+                                    data-status="{{ cell.booking.status }}"
+                                    data-purpose="{{ cell.booking.purpose }}"
+                                >{{ cell.booking.status[0] }}</button>
+                            {% else %}
+                                <span style="color:var(--text-muted);">&middot;</span>
+                            {% endif %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Calendar Booking Detail Modal -->
+<div id="cal-modal-overlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="cal-modal-title">
+    <div class="modal-dialog">
+        <h3 id="cal-modal-title" class="delete-modal-title">Booking Details</h3>
+        <p id="cal-modal-body" class="delete-modal-message"></p>
+        <div class="modal-actions">
+            <button type="button" id="cal-modal-close" class="btn btn-primary">Close</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const overlay = document.getElementById('cal-modal-overlay');
+        const title = document.getElementById('cal-modal-title');
+        const body = document.getElementById('cal-modal-body');
+        const closeBtn = document.getElementById('cal-modal-close');
+
+        document.querySelectorAll('.cal-detail-trigger').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                title.textContent = this.dataset.code + ' — ' + this.dataset.room;
+                body.innerHTML = '<strong>Guest:</strong> ' + this.dataset.guest +
+                    '<br><strong>Dates:</strong> ' + this.dataset.dates +
+                    '<br><strong>Status:</strong> ' + this.dataset.status +
+                    '<br><strong>Purpose:</strong> ' + (this.dataset.purpose || 'N/A');
+                overlay.classList.add('open');
+                closeBtn.focus();
+            });
+        });
+        if (closeBtn) closeBtn.addEventListener('click', function() { overlay.classList.remove('open'); });
+        if (overlay) overlay.addEventListener('click', function(e) { if (e.target === overlay) overlay.classList.remove('open'); });
+    });
+</script>
+{% endblock %}

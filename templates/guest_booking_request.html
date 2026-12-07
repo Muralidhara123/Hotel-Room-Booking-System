@@ -1,0 +1,133 @@
+{% extends "guest_base.html" %}
+
+{% block title %}Booking Request - Hotel Booking{% endblock %}
+
+{% block content %}
+<div id="guest-booking-request-page">
+    <div class="page-header">
+        <div style="margin-bottom: 8px;">
+            <a href="{{ url_for('guest.rooms') }}" style="text-decoration:none; font-size:13px; font-weight:600;">&larr; Back to Browse Rooms</a>
+        </div>
+        <h1 class="page-title">Booking Request</h1>
+        <p class="page-subtitle">Submit a room booking request</p>
+    </div>
+
+    <div class="booking-form">
+        <form id="guest-booking-form" method="POST" action="{{ url_for('guest.book_room') }}" novalidate>
+            {{ csrf_input() }}
+            <div class="form-group">
+                <label for="room_id">Select Room</label>
+                <select id="room_id" name="room_id">
+                    <option value="">Select a room</option>
+                    {% for r in room_options %}
+                        <option value="{{ r.id }}" data-price="{{ r.price_per_night }}" data-wk="{{ r.weekend_multiplier }}" data-sea="{{ r.seasonal_multiplier }}" {% if (selected_room_id|string) == (r.id|string) %}selected{% endif %}>
+                            {{ r.room_label }} — ₹{{ "%.2f"|format(r.price_per_night) }}/night
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="date-row">
+                <div class="form-group">
+                    <label for="booking_date">Check-In Date</label>
+                    <input type="date" id="booking_date" name="booking_date" value="{{ booking_date or '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="check_out_target_date">Check-Out Target Date</label>
+                    <input type="date" id="check_out_target_date" name="check_out_target_date" value="{{ check_out_target_date or '' }}">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Optional Stay Add-Ons</label>
+                <div style="display:grid; gap:8px;">
+                    {% for key, info in addon_catalog.items() %}
+                    <label style="display:flex; align-items:center; gap:8px; font-weight:500; margin:0; cursor:pointer;">
+                        <input type="checkbox" class="addon-checkbox" name="addons" value="{{ key }}" data-addon-price="{{ info.price }}" {% if key in (selected_addons or []) %}checked{% endif %}>
+                        <span>{{ info.label }} (+₹{{ "%.2f"|format(info.price) }})</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="cost-preview-card" id="cost-preview-card">
+                <h3>Estimated Stay Cost</h3>
+                <div class="cost-row"><span>Nights</span><span id="preview-nights">1</span></div>
+                <div class="cost-row"><span>Price / Night</span><span id="preview-rate">₹0.00</span></div>
+                <div class="cost-row"><span>Add-Ons</span><span id="preview-addons">₹0.00</span></div>
+                <div class="cost-row"><span>Room Subtotal</span><span id="preview-subtotal">₹0.00</span></div>
+                <div class="cost-row"><span>GST (18%)</span><span id="preview-gst">₹0.00</span></div>
+                <div class="cost-total-row"><span>Total Estimated Cost</span><span id="preview-total">₹0.00</span></div>
+            </div>
+
+            <div class="form-group">
+                <label for="booking_purpose">Booking Purpose</label>
+                <textarea id="booking_purpose" name="booking_purpose" rows="3" placeholder="Enter the purpose for your booking...">{{ booking_purpose or '' }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="special_requests">Special Requests (Optional)</label>
+                <textarea id="special_requests" name="special_requests" rows="2" placeholder="Late check-in, high floor, dietary notes...">{{ special_requests or '' }}</textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-submit" id="submit-booking-request-btn" data-loading-text="Submitting...">Submit Booking Request</button>
+                <a href="{{ url_for('guest.rooms') }}" class="btn btn-cancel" id="cancel-booking-request-btn">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const roomSelect = document.getElementById('room_id');
+        const checkInInput = document.getElementById('booking_date');
+        const checkOutInput = document.getElementById('check_out_target_date');
+        const addonBoxes = document.querySelectorAll('.addon-checkbox');
+
+        function updateCostPreview() {
+            const opt = roomSelect.options[roomSelect.selectedIndex];
+            const rate = opt && opt.dataset.price ? parseFloat(opt.dataset.price) : 0;
+            const wk = opt && opt.dataset.wk ? parseFloat(opt.dataset.wk) : 1;
+            const sea = opt && opt.dataset.sea ? parseFloat(opt.dataset.sea) : 1;
+
+            let nights = 1;
+            let mult = sea;
+            if (checkInInput.value) {
+                const ci = new Date(checkInInput.value + 'T00:00:00');
+                if (ci.getDay() === 5 || ci.getDay() === 6) mult = sea * wk;
+                if (checkOutInput.value) {
+                    const co = new Date(checkOutInput.value + 'T00:00:00');
+                    const diffDays = Math.round((co - ci) / 86400000);
+                    nights = diffDays >= 1 ? diffDays : 1;
+                }
+            }
+
+            let addonsSum = 0;
+            addonBoxes.forEach(function(cb) {
+                if (cb.checked) addonsSum += parseFloat(cb.dataset.addonPrice || '0');
+            });
+
+            const subtotal = nights * rate * mult + addonsSum;
+            const gst = subtotal * 0.18;
+            const total = subtotal + gst;
+
+            document.getElementById('preview-nights').textContent = nights;
+            document.getElementById('preview-rate').textContent = '₹' + rate.toFixed(2);
+            document.getElementById('preview-addons').textContent = '₹' + addonsSum.toFixed(2);
+            document.getElementById('preview-subtotal').textContent = '₹' + subtotal.toFixed(2);
+            document.getElementById('preview-gst').textContent = '₹' + gst.toFixed(2);
+            document.getElementById('preview-total').textContent = '₹' + total.toFixed(2);
+        }
+
+        roomSelect.addEventListener('change', updateCostPreview);
+        checkInInput.addEventListener('change', updateCostPreview);
+        checkOutInput.addEventListener('change', updateCostPreview);
+        addonBoxes.forEach(function(cb) { cb.addEventListener('change', updateCostPreview); });
+        updateCostPreview();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual Environments
+.venv/
+venv/
+env/
+
+# Databases & Logs
+*.db
+*.sqlite3
+*.log
+
+# Environment
+.env
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Uploaded user/room files (keep directory markers)
+static/uploads/*
+!static/uploads/rooms/
+!static/uploads/avatars/
+static/uploads/rooms/*
+!static/uploads/rooms/.gitkeep
+static/uploads/avatars/*
+!static/uploads/avatars/.gitkeep

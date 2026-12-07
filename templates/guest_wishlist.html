@@ -1,0 +1,63 @@
+{% extends "guest_base.html" %}
+
+{% block title %}My Favourites - Hotel Booking{% endblock %}
+
+{% block content %}
+<div id="guest-wishlist-page">
+    <div class="page-header-row">
+        <div>
+            <h1 class="page-title">My Favourites</h1>
+            <p class="page-subtitle">Saved rooms you can revisit or book anytime</p>
+        </div>
+        <a href="{{ url_for('guest.rooms') }}" class="btn btn-primary">Browse Rooms</a>
+    </div>
+
+    {% if rooms %}
+    <div class="rooms-grid">
+        {% for room in rooms %}
+        <article class="room-card">
+            <div class="room-card-media">
+                <a href="{{ url_for('guest.room_detail', room_id=room.id) }}">
+                    <img src="{{ url_for('static', filename=room.thumb_url) }}" alt="{{ room.room_type }} Room {{ room.room_number }}" loading="lazy">
+                </a>
+                <div class="room-card-badges">
+                    <span class="status-badge {% if room.status == 'Available' %}status-available{% else %}status-inactive{% endif %}">{{ room.availability }}</span>
+                    <button
+                        type="button"
+                        class="wishlist-btn saved"
+                        data-toggle-url="{{ url_for('guest.toggle_room_wishlist', room_id=room.id) }}"
+                        data-csrf="{{ csrf_token() }}"
+                        aria-label="Remove Room {{ room.room_number }} from favourites"
+                        aria-pressed="true"
+                    >&#9829;</button>
+                </div>
+            </div>
+            <div class="room-card-body">
+                <div class="room-card-top">
+                    <div>
+                        <div class="room-card-type">{{ room.room_type }}</div>
+                        <h2 class="room-card-title">Room {{ room.room_number }}</h2>
+                    </div>
+                    <div class="room-card-price">₹{{ "%.2f"|format(room.price_per_night) }}<span>/night</span></div>
+                </div>
+                <div class="room-card-meta">
+                    <span>Capacity: {{ room.capacity }} Guest(s)</span>
+                    {% if room.review_count > 0 %}
+                    <span class="rating-stars">&#9733; {{ room.avg_rating }} ({{ room.review_count }})</span>
+                    {% endif %}
+                </div>
+                <div class="room-card-footer">
+                    <a href="{{ url_for('guest.room_detail', room_id=room.id) }}" class="btn btn-secondary">View Details</a>
+                    <a href="{{ url_for('guest.book_room', room_id=room.id) }}" class="book-btn">Book Room</a>
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state-box">
+        <p>No saved rooms yet. Click the heart icon on any room to add it to your favourites.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

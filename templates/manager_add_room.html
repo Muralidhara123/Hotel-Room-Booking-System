@@ -1,0 +1,188 @@
+{% extends "manager_base.html" %}
+
+{% block title %}Add Room - Hotel Booking{% endblock %}
+
+{% block content %}
+<div id="add-room-page">
+    <div class="page-header">
+        <h1 class="page-title">Add Room</h1>
+        <p class="page-subtitle">Create a new hotel room</p>
+    </div>
+
+    <div class="form-card">
+        <div class="form-header">
+            <h2>Room Details</h2>
+            <p>Enter the room information, optional amenities, and up to 6 photos</p>
+        </div>
+
+        <form id="add-room-form" method="POST" action="{{ url_for('manager.add_room') }}" enctype="multipart/form-data" novalidate>
+            {{ csrf_input() }}
+            <div class="date-row">
+                <div class="form-group">
+                    <label for="room_number">Room Number</label>
+                    <input type="text" id="room_number" name="room_number" value="{{ room_number or '' }}" placeholder="e.g. 101, 201">
+                </div>
+
+                <div class="form-group">
+                    <label for="room_type">Room Type</label>
+                    <select id="room_type" name="room_type">
+                        <option value="">Select room type</option>
+                        {% for rt in room_types %}
+                            <option value="{{ rt }}" {% if (room_type or 'Standard') == rt %}selected{% endif %}>{{ rt }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="date-row">
+                <div class="form-group">
+                    <label for="capacity">Capacity</label>
+                    <input type="text" id="capacity" name="capacity" value="{{ capacity or '' }}" placeholder="e.g. 2">
+                </div>
+
+                <div class="form-group">
+                    <label for="price_per_night">Price per Night (₹)</label>
+                    <input type="text" id="price_per_night" name="price_per_night" value="{{ price_per_night or '2000.00' }}" placeholder="e.g. 2000.00">
+                </div>
+            </div>
+
+            <div class="date-row">
+                <div class="form-group">
+                    <label for="status">Status</label>
+                    <select id="status" name="status">
+                        <option value="">Select status</option>
+                        {% for st in status_options %}
+                            <option value="{{ st }}" {% if (status or 'Active') == st %}selected{% endif %}>{{ st }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="bed_type">Bed Type (Optional)</label>
+                    <select id="bed_type" name="bed_type">
+                        {% for bt in bed_type_options %}
+                            <option value="{{ bt }}" {% if (bed_type or 'Queen') == bt %}selected{% endif %}>{{ bt }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="date-row">
+                <div class="form-group">
+                    <label for="floor">Floor (Optional)</label>
+                    <input type="number" id="floor" name="floor" value="{{ floor or '1' }}" min="1" max="50">
+                </div>
+                <div class="form-group">
+                    <label for="weekend_multiplier">Weekend Multiplier (Optional)</label>
+                    <input type="text" id="weekend_multiplier" name="weekend_multiplier" value="{{ weekend_multiplier or '1.00' }}">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="seasonal_multiplier">Seasonal Multiplier (Optional)</label>
+                <input type="text" id="seasonal_multiplier" name="seasonal_multiplier" value="{{ seasonal_multiplier or '1.00' }}">
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description (Optional)</label>
+                <textarea id="description" name="description" rows="2" placeholder="Highlights, view, and layout...">{{ description or '' }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Amenities (Optional)</label>
+                <div style="display:flex; flex-wrap:wrap; gap:10px;">
+                    {% for am in amenity_options %}
+                    <label style="display:inline-flex; align-items:center; gap:6px; font-weight:500; margin:0; cursor:pointer;">
+                        <input type="checkbox" name="amenities" value="{{ am }}" {% if am in (selected_amenities or []) %}checked{% endif %}>
+                        <span>{{ am }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="room_images">Room Photos (Optional, up to 6)</label>
+                <div id="drop-zone" class="drop-zone" tabindex="0" style="border: 2px dashed var(--border-strong); border-radius: 10px; padding: 18px; text-align: center; background: var(--bg-subtle); cursor: pointer;">
+                    <p style="margin: 0 0 8px 0; font-size: 13.5px; color: var(--text-secondary);">Drag &amp; drop photos here, or click to select</p>
+                    <input type="file" id="room_images" name="room_images" multiple accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+                </div>
+                <input type="hidden" id="cover_index" name="cover_index" value="0">
+                <span class="form-hint">Allowed formats: JPG, JPEG, PNG, WEBP. Max 2 MB per file, up to 6 photos.</span>
+                <div id="multi-preview-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; margin-top: 12px;"></div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-submit" id="add-room-submit-btn" data-loading-text="Saving room...">Add Room</button>
+                <a href="{{ url_for('manager.rooms') }}" class="btn btn-cancel" id="add-room-cancel-btn">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const roomTypeSelect = document.getElementById('room_type');
+        const priceInput = document.getElementById('price_per_night');
+        const defaultPrices = {
+            'Standard': '2000.00',
+            'Deluxe': '3500.00',
+            'Suite': '6000.00',
+            'Family': '4500.00',
+            'Presidential': '12000.00'
+        };
+        let manuallyEdited = false;
+
+        if (priceInput) priceInput.addEventListener('input', function() { manuallyEdited = true; });
+        if (roomTypeSelect && priceInput) {
+            roomTypeSelect.addEventListener('change', function() {
+                if (!manuallyEdited && defaultPrices[this.value]) priceInput.value = defaultPrices[this.value];
+            });
+        }
+
+        const fileInput = document.getElementById('room_images');
+        const dropZone = document.getElementById('drop-zone');
+        const previewGrid = document.getElementById('multi-preview-grid');
+        const coverInput = document.getElementById('cover_index');
+
+        function renderPreviews(files) {
+            if (!previewGrid) return;
+            previewGrid.innerHTML = '';
+            Array.from(files || []).slice(0, 6).forEach(function(file, idx) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const card = document.createElement('button');
+                    card.type = 'button';
+                    card.className = 'preview-tile';
+                    card.style.cssText = 'position:relative;padding:0;border:2px solid ' + (idx === 0 ? '#8B2332' : '#ddd') + ';border-radius:8px;overflow:hidden;cursor:pointer;background:none;';
+                    card.innerHTML = '<img src="' + e.target.result + '" alt="Preview ' + (idx + 1) + '" style="width:100%;height:84px;object-fit:cover;display:block;">' +
+                        '<span style="position:absolute;bottom:4px;left:4px;background:rgba(0,0,0,0.72);color:#fff;font-size:10px;padding:2px 6px;border-radius:4px;">' + (idx === 0 ? 'Cover' : 'Photo ' + (idx + 1)) + '</span>';
+                    card.addEventListener('click', function() {
+                        if (coverInput) coverInput.value = String(idx);
+                        previewGrid.querySelectorAll('.preview-tile').forEach(function(t, j) {
+                            t.style.borderColor = j === idx ? '#8B2332' : '#ddd';
+                            const badge = t.querySelector('span');
+                            if (badge) badge.textContent = j === idx ? 'Cover' : 'Photo ' + (j + 1);
+                        });
+                    });
+                    previewGrid.appendChild(card);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        if (fileInput) fileInput.addEventListener('change', function() { renderPreviews(this.files); });
+        if (dropZone && fileInput) {
+            ['dragenter', 'dragover'].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.style.borderColor = '#8B2332'; }));
+            ['dragleave', 'drop'].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.style.borderColor = ''; }));
+            dropZone.addEventListener('drop', function(e) {
+                if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+                    fileInput.files = e.dataTransfer.files;
+                    renderPreviews(fileInput.files);
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

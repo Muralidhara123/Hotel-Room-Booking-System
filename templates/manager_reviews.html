@@ -1,0 +1,48 @@
+{% extends "manager_base.html" %}
+
+{% block title %}Reviews Moderation - Hotel Booking{% endblock %}
+
+{% block content %}
+<div id="manager-reviews-page">
+    <div class="page-header">
+        <h1 class="page-title">Guest Reviews</h1>
+        <p class="page-subtitle">Review guest feedback and moderate inappropriate comments</p>
+    </div>
+
+    <div class="content-card">
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Room</th>
+                        <th>Guest</th>
+                        <th>Rating</th>
+                        <th>Comment</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rv in reviews %}
+                    <tr>
+                        <td><strong>Room {{ rv.room_number }}</strong> ({{ rv.room_type }})</td>
+                        <td>{{ rv.guest_name }}</td>
+                        <td><span class="rating-stars">&#9733; {{ rv.rating }}/5</span></td>
+                        <td>{{ rv.comment or '—' }}</td>
+                        <td>{{ rv.created_at }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('manager.delete_review_action', review_id=rv.id) }}">
+                                {{ csrf_input() }}
+                                <button type="submit" class="btn btn-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" class="empty-row">No reviews submitted yet</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

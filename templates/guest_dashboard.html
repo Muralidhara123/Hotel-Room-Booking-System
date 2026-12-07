@@ -1,0 +1,102 @@
+{% extends "guest_base.html" %}
+
+{% block title %}Guest Dashboard - Hotel Booking{% endblock %}
+
+{% block content %}
+<div id="guest-dashboard-page" class="guest-dashboard">
+    <header class="page-header-row">
+        <div>
+            <h1 class="page-title" id="guest-dashboard-title">Guest Dashboard</h1>
+            <p class="page-subtitle" id="guest-dashboard-subtitle">Welcome back, {{ user_name }}!</p>
+        </div>
+        <div class="actions-group">
+            <a href="{{ url_for('guest.rooms') }}" class="btn btn-primary">Browse Rooms</a>
+            <a href="{{ url_for('guest.wishlist') }}" class="btn btn-secondary">Favourites</a>
+        </div>
+    </header>
+
+    <!-- Summary Cards -->
+    <div class="stats-grid" id="guest-stats-grid">
+        <div class="stat-card" id="stat-total-requests">
+            <div class="stat-card-header">
+                <span class="stat-label">Total Requests</span>
+                <span class="stat-icon-wrap">
+                    <svg class="stat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/></svg>
+                </span>
+            </div>
+            <div class="stat-value" id="total-requests-value" data-countup>{{ stats.total_requests }}</div>
+        </div>
+
+        <div class="stat-card" id="stat-confirmed-bookings">
+            <div class="stat-card-header">
+                <span class="stat-label">Confirmed Bookings</span>
+                <span class="stat-icon-wrap">
+                    <svg class="stat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+                </span>
+            </div>
+            <div class="stat-value" id="confirmed-bookings-value" data-countup>{{ stats.confirmed_bookings }}</div>
+        </div>
+
+        <div class="stat-card" id="stat-completed-bookings">
+            <div class="stat-card-header">
+                <span class="stat-label">Completed Bookings</span>
+                <span class="stat-icon-wrap">
+                    <svg class="stat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                </span>
+            </div>
+            <div class="stat-value" id="completed-bookings-value" data-countup>{{ stats.completed_bookings }}</div>
+        </div>
+
+        <div class="stat-card" id="stat-active-bookings">
+            <div class="stat-card-header">
+                <span class="stat-label">Active Bookings</span>
+                <span class="stat-icon-wrap">
+                    <svg class="stat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm1 14h-2v-2h2v2zm0-4h-2V7h2v5z"/></svg>
+                </span>
+            </div>
+            <div class="stat-value" id="active-bookings-value" data-countup>{{ stats.active_bookings }}</div>
+        </div>
+    </div>
+
+    <!-- Current Booking Status Section -->
+    <section class="content-card" id="current-booking-status-section">
+        <div class="form-header">
+            <h2>Current Booking Status</h2>
+            <p>Track your recent room reservation requests</p>
+        </div>
+
+        <div class="table-responsive">
+            <table class="data-table current-bookings-table" id="current-booking-status-table">
+                <thead>
+                    <tr>
+                        <th>Room Number</th>
+                        <th>Booking Date</th>
+                        <th>Payment</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if current_bookings %}
+                        {% for b in current_bookings %}
+                        <tr>
+                            <td><strong>Room {{ b.room_number }}</strong></td>
+                            <td>{{ b.booking_date }}</td>
+                            <td><span class="status-badge status-{{ b.payment_status.lower() }}">{{ b.payment_status }}</span></td>
+                            <td>
+                                <span class="status-badge status-{{ b.status_class }}">
+                                    {{ b.status_label }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="4" class="empty-row" id="current-bookings-empty-row">No bookings found. Browse rooms to get started!</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

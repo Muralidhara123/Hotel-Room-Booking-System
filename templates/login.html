@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Hotel Room Booking System</title>
+    <script>
+        (function() {
+            var t = localStorage.getItem('hotel_theme');
+            if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="auth-page">
+        <aside class="auth-hero">
+            <img src="{{ url_for('static', filename='img/hero/lobby-hero.jpg') }}" alt="Grand Hotel Lobby" class="auth-hero-img">
+            <div class="auth-hero-overlay"></div>
+            <div class="auth-hero-content">
+                <span class="auth-hero-badge">Hospitality Management</span>
+                <h2>Welcome to Grand Horizon Hotel</h2>
+                <p>Seamless room reservations, real-time availability, and effortless stay management for guests and managers.</p>
+                <div class="auth-hero-links">
+                    <a href="{{ url_for('main.about') }}">Explore Hotel &amp; Amenities</a>
+                    <a href="{{ url_for('main.rooms_preview') }}">Preview Rooms</a>
+                </div>
+            </div>
+        </aside>
+
+        <main class="auth-form-panel">
+            <div class="login-card">
+                <div class="icon-container">
+                    <svg class="bed-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M19 7h-8v8H3V5H1v15h2v-3h18v3h2v-9a4 4 0 0 0-4-4zm1 8h-8V9h7a2 2 0 0 1 2 2v4zM5 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
+                    </svg>
+                </div>
+                <h1>Hotel Room Booking</h1>
+                <div class="subtitle">Login to access your dashboard</div>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="toast-container">
+                            {% for category, message in messages %}
+                                <div class="message {{ category }}" role="alert">
+                                    <span>{{ message|safe }}</span>
+                                    <button type="button" class="toast-close" aria-label="Dismiss message">&times;</button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <form id="login-form" method="POST" action="{{ url_for('auth.login', challenge=challenge_mode) }}" novalidate>
+                    {{ csrf_input() }}
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="text" id="email" name="email" value="{{ email or '' }}" placeholder="Enter your email" autocomplete="email">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password">
+                            <button type="button" class="password-toggle-btn" data-toggle-password="password" aria-label="Show password">Show</button>
+                        </div>
+                    </div>
+
+                    {% if captcha_enabled %}
+                    <div class="form-group captcha-group">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <label for="captcha" style="margin:0;">Security Verification</label>
+                            <a href="{{ url_for('auth.login', challenge='image' if challenge_mode == 'math' else 'math') }}" id="switch-challenge-link" data-math-url="{{ url_for('captcha.get_math_captcha') }}" data-image-url="{{ url_for('captcha.get_captcha') }}" style="font-size:12px; font-weight:600;">
+                                Try a different challenge
+                            </a>
+                        </div>
+                        <div id="captcha-image-panel" style="{% if challenge_mode == 'math' %}display:none;{% endif %}">
+                            <div class="captcha-box">
+                                <img id="captcha-image" src="{{ url_for('captcha.get_captcha') if challenge_mode != 'math' else '' }}" data-captcha-url="{{ url_for('captcha.get_captcha') }}" alt="Security verification code">
+                                <button type="button" id="refresh-captcha-btn" class="btn-captcha-refresh" aria-label="Refresh captcha">Refresh</button>
+                            </div>
+                        </div>
+                        <div id="captcha-math-panel" style="{% if challenge_mode != 'math' %}display:none;{% endif %} padding:10px 12px; border:1px solid var(--border-strong); border-radius:6px; background:var(--bg-subtle); margin-bottom:8px; justify-content:space-between; align-items:center;">
+                            <span id="math-captcha-question" style="font-weight:700; font-size:15px;">{{ math_question or '' }}</span>
+                            <button type="button" id="refresh-math-btn" class="btn-captcha-refresh" aria-label="New math question">New Question</button>
+                        </div>
+                        <input type="text" id="captcha" name="captcha" autocomplete="off" placeholder="Enter verification answer">
+                        <span class="form-hint">Case-insensitive. Expires after 3 minutes.</span>
+                    </div>
+                    {% endif %}
+
+                    {% if lockout_seconds and lockout_seconds > 0 %}
+                    <div id="lockout-countdown-banner" class="message error" role="status" data-remaining="{{ lockout_seconds }}">
+                        Temporary lockout active. Retry in <strong id="lockout-timer">{{ lockout_seconds }}</strong>s.
+                    </div>
+                    {% endif %}
+
+                    <button type="submit" class="btn-login" id="login-submit-btn" data-loading-text="Signing in...">Login</button>
+                </form>
+
+                <div class="footer-links">
+                    Don't have an account? <a href="{{ url_for('auth.register') }}" id="register-link">Register here</a>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

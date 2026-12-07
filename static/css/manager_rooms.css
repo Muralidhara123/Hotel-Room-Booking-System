@@ -1,0 +1,245 @@
+/* manager_rooms.css */
+.page-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.btn-add-room {
+    display: inline-block;
+    background-color: #8B2332;
+    color: #ffffff;
+    padding: 10px 18px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background-color 0.2s;
+}
+
+.btn-add-room:hover {
+    background-color: #721c28;
+}
+
+.rooms-filters {
+    background-color: #ffffff;
+    border-radius: 12px;
+    padding: 18px 24px;
+    margin-bottom: 24px;
+    border: 1px solid #f0ebe4;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.filter-group label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #666666;
+}
+
+.rooms-filters input,
+.rooms-filters select {
+    padding: 9px 12px;
+    border: 1px solid #ded6cc;
+    border-radius: 6px;
+    font-size: 13px;
+    background-color: #faf7f2;
+}
+
+.rooms-filters input:focus,
+.rooms-filters select:focus {
+    outline: none;
+    border-color: #8B2332;
+    background-color: #ffffff;
+}
+
+.rooms-table-container {
+    background-color: #ffffff;
+    border-radius: 12px;
+    border: 1px solid #f0ebe4;
+    overflow: hidden;
+}
+
+.rooms-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.rooms-table th {
+    background-color: #fcfbf9;
+    text-align: left;
+    padding: 14px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #555555;
+    border-bottom: 2px solid #f0ebe4;
+}
+
+.rooms-table td {
+    padding: 14px 18px;
+    font-size: 14px;
+    color: #333333;
+    border-bottom: 1px solid #f5efe8;
+}
+
+.availability-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.availability-available {
+    background-color: #8B2332;
+    color: #ffffff;
+}
+
+.availability-unavailable {
+    background-color: #fce7f3;
+    color: #8B2332;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-active {
+    background-color: #8B2332;
+    color: #ffffff;
+}
+
+.status-inactive {
+    background-color: #fce7f3;
+    color: #8B2332;
+}
+
+.actions-cell {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.btn-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    border: 1px solid transparent;
+    cursor: pointer;
+}
+
+.btn-edit {
+    background-color: #f4efe9;
+    color: #555555;
+    border-color: #ded6cc;
+}
+
+.btn-edit:hover {
+    background-color: #eae3da;
+    color: #222222;
+}
+
+.btn-delete {
+    background-color: #fee2e2;
+    color: #991b1b;
+    border-color: #fca5a5;
+}
+
+.btn-delete:hover {
+    background-color: #fecaca;
+}
+
+.btn-action:disabled {
+    background-color: #f3f4f6;
+    color: #9ca3af;
+    border-color: #e5e7eb;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* Modal styles */
+.delete-modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.45);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+
+.delete-modal {
+    background-color: #ffffff;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 420px;
+    padding: 28px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.delete-modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin: 0 0 10px 0;
+}
+
+.delete-modal-message {
+    font-size: 14px;
+    color: #555555;
+    margin: 0 0 24px 0;
+    line-height: 1.5;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.btn-modal-cancel {
+    padding: 9px 16px;
+    background-color: #f4efe9;
+    color: #555555;
+    border: 1px solid #ded6cc;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-modal-delete {
+    padding: 9px 16px;
+    background-color: #8B2332;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-modal-delete:hover {
+    background-color: #721c28;
+}

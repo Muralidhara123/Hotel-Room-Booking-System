@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#091526"/>
+      <stop offset="55%" stop-color="#13294B"/>
+      <stop offset="100%" stop-color="#1F3B64"/>
+    </linearGradient>
+    <linearGradient id="goldGlow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E8C766"/>
+      <stop offset="100%" stop-color="#B8860B"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#sky)"/>
+  <!-- Subtle architectural arches -->
+  <g opacity="0.18" stroke="#E8C766" stroke-width="2" fill="none">
+    <path d="M120 900 L120 340 A180 180 0 0 1 480 340 L480 900"/>
+    <path d="M420 900 L420 260 A180 180 0 0 1 780 260 L780 900"/>
+    <path d="M720 900 L720 340 A180 180 0 0 1 1080 340 L1080 900"/>
+  </g>
+  <!-- Stylized grand hotel facade -->
+  <rect x="240" y="290" width="720" height="470" rx="8" fill="#0E2038" stroke="url(#goldGlow)" stroke-width="3"/>
+  <rect x="340" y="200" width="520" height="95" rx="6" fill="#132A4A" stroke="url(#goldGlow)" stroke-width="2.5"/>
+  <!-- Lit hotel windows grid -->
+  <g fill="#F6DF96" opacity="0.72">
+    <rect x="300" y="340" width="60" height="80" rx="4"/>
+    <rect x="410" y="340" width="60" height="80" rx="4"/>
+    <rect x="520" y="340" width="60" height="80" rx="4"/>
+    <rect x="630" y="340" width="60" height="80" rx="4"/>
+    <rect x="740" y="340" width="60" height="80" rx="4"/>
+    <rect x="850" y="340" width="60" height="80" rx="4"/>
+
+    <rect x="300" y="465" width="60" height="80" rx="4" opacity="0.5"/>
+    <rect x="410" y="465" width="60" height="80" rx="4"/>
+    <rect x="520" y="465" width="60" height="80" rx="4" opacity="0.45"/>
+    <rect x="630" y="465" width="60" height="80" rx="4"/>
+    <rect x="740" y="465" width="60" height="80" rx="4"/>
+    <rect x="850" y="465" width="60" height="80" rx="4" opacity="0.6"/>
+  </g>
+  <!-- Grand entrance canopy -->
+  <path d="M470 760 L470 620 A130 130 0 0 1 730 620 L730 760 Z" fill="#1C3961" stroke="url(#goldGlow)" stroke-width="3"/>
+  <rect x="430" y="615" width="340" height="22" rx="4" fill="url(#goldGlow)"/>
+  <rect x="0" y="760" width="1200" height="140" fill="#081220"/>
+  <!-- Stars -->
+  <g fill="#F6DF96" opacity="0.7">
+    <circle cx="160" cy="140" r="2.5"/>
+    <circle cx="290" cy="95" r="2"/>
+    <circle cx="540" cy="110" r="3"/>
+    <circle cx="880" cy="120" r="2.5"/>
+    <circle cx="1020" cy="175" r="2"/>
+  </g>
+</svg>

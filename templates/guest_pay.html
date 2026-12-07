@@ -1,0 +1,59 @@
+{% extends "guest_base.html" %}
+
+{% block title %}Demo Payment - Hotel Booking{% endblock %}
+
+{% block content %}
+<div id="guest-pay-page">
+    <div class="page-header">
+        <a href="{{ url_for('guest.bookings') }}" style="text-decoration:none; font-size:13px; font-weight:600;">&larr; Back to My Bookings</a>
+        <h1 class="page-title" style="margin-top:6px;">Payment Simulation</h1>
+        <p class="page-subtitle">Demo checkout for {{ booking.booking_code }} &mdash; Room {{ booking.room_number }} ({{ booking.room_type }})</p>
+    </div>
+
+    <div class="form-card">
+        <div class="message error" style="background: var(--gold-100); color: var(--text-primary); border: 1px solid var(--gold-500); margin-bottom: 18px;">
+            <strong>DEMO MODE ONLY:</strong> Do not enter real credit/debit card details. No real card number or CVV is ever stored &mdash; only the payment status and last 4 digits are recorded.
+        </div>
+
+        <div class="cost-preview-card">
+            <h3>Order Summary ({{ booking.nights }} night(s))</h3>
+            <div class="cost-row"><span>Room Charge</span><span>₹{{ "%.2f"|format(booking.room_charge) }}</span></div>
+            {% if booking.addons_total > 0 %}
+            <div class="cost-row"><span>Add-Ons</span><span>₹{{ "%.2f"|format(booking.addons_total) }}</span></div>
+            {% endif %}
+            <div class="cost-row"><span>Subtotal</span><span>₹{{ "%.2f"|format(booking.subtotal) }}</span></div>
+            <div class="cost-row"><span>GST (18%)</span><span>₹{{ "%.2f"|format(booking.gst_amount) }}</span></div>
+            <div class="cost-total-row"><span>Total Payable</span><span>₹{{ "%.2f"|format(booking.total_cost) }}</span></div>
+        </div>
+
+        <form method="POST" action="{{ url_for('guest.pay_booking', booking_id=booking.id) }}" novalidate>
+            {{ csrf_input() }}
+            <div class="form-group">
+                <label for="card_holder">Demo Cardholder Name</label>
+                <input type="text" id="card_holder" name="card_holder" value="{{ session.get('user_name', '') }}" placeholder="e.g. Demo Guest">
+            </div>
+
+            <div class="form-group">
+                <label for="demo_card_number">Demo Card Number (12-19 digits)</label>
+                <input type="text" id="demo_card_number" name="demo_card_number" placeholder="4111 1111 1111 4242" maxlength="23">
+            </div>
+
+            <div class="date-row">
+                <div class="form-group">
+                    <label for="demo_expiry">Expiry (MM/YY)</label>
+                    <input type="text" id="demo_expiry" name="demo_expiry" placeholder="12/29" maxlength="5">
+                </div>
+                <div class="form-group">
+                    <label for="demo_cvv">Demo Security Code</label>
+                    <input type="text" id="demo_cvv" name="demo_cvv" placeholder="123" maxlength="4">
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-gold" data-loading-text="Processing Demo Payment...">Complete Demo Payment</button>
+                <a href="{{ url_for('guest.bookings') }}" class="btn btn-cancel">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
